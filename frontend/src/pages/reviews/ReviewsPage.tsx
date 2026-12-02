@@ -8,11 +8,13 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
+import { ConfirmationModal } from '../../components/feedback/ConfirmationModal';
 import { useAuthStore } from '../../store/authStore';
 import type { ReviewItem } from '../../types/domain';
 
@@ -22,7 +24,13 @@ export const ReviewsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [reasons, setReasons] = useState<Record<number, string>>({});
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [processingId, setProcessingId] = useState<number | null>(null);
+
+  const [pendingModal, setPendingModal] = useState<{
+    reviewId: number;
+    memberName: string;
+    decision: 'returned_for_correction' | 'rejected';
+  } | null>(null);
 
   const loadQueue = async () => {
     setLoading(true);
@@ -32,7 +40,9 @@ export const ReviewsPage: React.FC = () => {
       });
       setItems(res.data.data);
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err, 'Something went wrong while loading the review queue.');
+      setError(msg);
+      notify.error(msg);
     } finally {
       setLoading(false);
     }
@@ -44,27 +54,34 @@ export const ReviewsPage: React.FC = () => {
 
   const submitDecision = async (
     reviewId: number,
-    decision: 'approved' | 'returned_for_correction' | 'rejected'
+    decision: 'approved' | 'returned_for_correction' | 'rejected',
+    overrideReason?: string
   ) => {
-    const reason = (reasons[reviewId] ?? '').trim();
+    if (processingId !== null) return;
+    const reason = (overrideReason ?? reasons[reviewId] ?? '').trim();
     if (!reason) {
-      setError('Please enter a reason before recording your decision.');
+      notify.warning('Please enter a reason before approving this application.');
       return;
     }
+    setProcessingId(reviewId);
     setError(null);
-    setMessage(null);
     try {
       await apiClient.post(`/reviews/${reviewId}/decision`, { decision, reason });
-      setMessage(
-        decision === 'approved'
-          ? 'Application approved and member activated.'
-          : decision === 'returned_for_correction'
-            ? 'Application returned for correction.'
-            : 'Application rejected.'
-      );
+      if (decision === 'approved') {
+        notify.success('Member approved successfully.');
+      } else if (decision === 'returned_for_correction') {
+        notify.info('Application returned for correction.');
+      } else {
+        notify.success('Application rejected.');
+      }
+      setPendingModal(null);
       await loadQueue();
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err, 'Unable to record review decision. Please try again.');
+      setError(msg);
+      notify.error(msg);
+    } finally {
+      setProcessingId(null);
     }
   };
 
@@ -75,10 +92,7 @@ export const ReviewsPage: React.FC = () => {
         subtitle="Approve, request corrections, or reject pending membership applications."
       />
 
-      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
-      {message && (
-        <ToastBanner type="success" message={message} onDismiss={() => setMessage(null)} />
-      )}
+      {error && <InlineAlert variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {loading ? (
         <LoadingSkeleton rows={3} />
@@ -93,6 +107,7 @@ export const ReviewsPage: React.FC = () => {
           {items.map((item) => {
             const isOwnSubmission = item.member.submitted_by_id === user?.id;
             const isDuplicate = item.review_type === 'duplicate_match';
+            const isBusy = processingId === item.id;
 
             return (
               <div
@@ -175,40 +190,56 @@ export const ReviewsPage: React.FC = () => {
                         htmlFor={`reason-${item.id}`}
                         className="block text-xs font-medium text-[#172B3A] mb-1"
                       >
-                        Decision Reason <span className="text-[#C62828]">*</span>
+                        Approval Note <span className="text-[#C62828]">*</span>
                       </label>
                       <input
                         id={`reason-${item.id}`}
                         type="text"
+                        disabled={isBusy}
                         value={reasons[item.id] ?? ''}
                         onChange={(e) =>
                           setReasons((prev) => ({ ...prev, [item.id]: e.target.value }))
                         }
                         placeholder="Add a brief note explaining your decision..."
-                        className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                        className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
                       />
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
+                        disabled={isBusy}
                         onClick={() => submitDecision(item.id, 'approved')}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#23965B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B7A49]"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#23965B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B7A49] disabled:opacity-60"
                       >
                         <CheckCircle2 className="h-4 w-4" />
-                        Approve
+                        {isBusy ? 'Approving...' : 'Approve'}
                       </button>
                       <button
                         type="button"
-                        onClick={() => submitDecision(item.id, 'returned_for_correction')}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#F28C28] bg-[#FFF4E8] px-4 py-2 text-xs font-semibold text-[#B45309] hover:bg-orange-100"
+                        disabled={isBusy}
+                        onClick={() =>
+                          setPendingModal({
+                            reviewId: item.id,
+                            memberName: item.member.full_name,
+                            decision: 'returned_for_correction',
+                          })
+                        }
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#F28C28] bg-[#FFF4E8] px-4 py-2 text-xs font-semibold text-[#B45309] hover:bg-orange-100 disabled:opacity-60"
                       >
                         <RotateCcw className="h-4 w-4" />
                         Request Correction
                       </button>
                       <button
                         type="button"
-                        onClick={() => submitDecision(item.id, 'rejected')}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#C62828] px-4 py-2 text-xs font-semibold text-white hover:bg-red-800"
+                        disabled={isBusy}
+                        onClick={() =>
+                          setPendingModal({
+                            reviewId: item.id,
+                            memberName: item.member.full_name,
+                            decision: 'rejected',
+                          })
+                        }
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#C62828] px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60"
                       >
                         <XCircle className="h-4 w-4" />
                         Reject
@@ -221,6 +252,33 @@ export const ReviewsPage: React.FC = () => {
           })}
         </div>
       )}
+
+      <ConfirmationModal
+        open={Boolean(pendingModal)}
+        title={
+          pendingModal?.decision === 'rejected'
+            ? 'Reject Application?'
+            : 'Return Application for Correction?'
+        }
+        description={
+          pendingModal?.decision === 'rejected'
+            ? `Are you sure you want to reject ${pendingModal?.memberName}'s membership application?`
+            : `Return ${pendingModal?.memberName}'s application to the registrar for updates.`
+        }
+        confirmLabel={
+          pendingModal?.decision === 'rejected' ? 'Reject Application' : 'Send Back for Correction'
+        }
+        variant={pendingModal?.decision === 'rejected' ? 'danger' : 'warning'}
+        requireReason
+        reasonLabel="Reason"
+        loading={processingId !== null}
+        onCancel={() => setPendingModal(null)}
+        onConfirm={(reason) => {
+          if (pendingModal) {
+            return submitDecision(pendingModal.reviewId, pendingModal.decision, reason);
+          }
+        }}
+      />
     </div>
   );
 };

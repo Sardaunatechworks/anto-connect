@@ -9,11 +9,14 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
+import { ConfirmationModal } from '../../components/feedback/ConfirmationModal';
+import { LoadingOverlay } from '../../components/feedback/LoadingOverlay';
 import { useAuthStore } from '../../store/authStore';
 import type { CardRecord, MemberRecord } from '../../types/domain';
 
@@ -23,10 +26,14 @@ export const CardsStudioPage: React.FC = () => {
   const [eligibleMembers, setEligibleMembers] = useState<MemberRecord[]>([]);
   const [selectedMemberId, setSelectedMemberId] = useState<number | ''>('');
   const [previewCard, setPreviewCard] = useState<CardRecord | null>(null);
-  const [revokeReason, setRevokeReason] = useState('');
   const [loading, setLoading] = useState(true);
+  const [busyAction, setBusyAction] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+
+  const [cardConfirm, setCardConfirm] = useState<{
+    type: 'reissue' | 'revoke';
+    card: CardRecord;
+  } | null>(null);
 
   const loadCards = async () => {
     setLoading(true);
@@ -41,7 +48,9 @@ export const CardsStudioPage: React.FC = () => {
         setPreviewCard(cRes.data.data[0]);
       }
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err, 'Something went wrong while loading ID cards.');
+      setError(msg);
+      notify.error(msg);
     } finally {
       setLoading(false);
     }
@@ -53,75 +62,85 @@ export const CardsStudioPage: React.FC = () => {
 
   const handleIssueIndividual = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedMemberId) return;
+    if (!selectedMemberId || busyAction) return;
+
+    const chosenMember = eligibleMembers.find((m) => m.id === selectedMemberId);
+    if (chosenMember?.active_card) {
+      notify.warning('This member already has an active ID card.');
+    }
+
+    setBusyAction(true);
     setError(null);
-    setMessage(null);
     try {
       const res = await apiClient.post<{ data: CardRecord }>('/cards/issue', {
         member_id: selectedMemberId,
       });
       setPreviewCard(res.data.data);
-      setMessage(`ID card ${res.data.data.card_number} generated.`);
+      if (!chosenMember?.active_card) {
+        notify.success('ID card generated successfully.');
+      }
       setSelectedMemberId('');
       await loadCards();
     } catch (err) {
-      setError(extractApiError(err));
+      notify.error(extractApiError(err, 'Unable to generate ID card.'));
+    } finally {
+      setBusyAction(false);
     }
   };
 
   const handleBulkGenerate = async () => {
+    if (busyAction) return;
+    setBusyAction(true);
     setError(null);
-    setMessage(null);
     try {
       const res = await apiClient.post<{ issued_count: number; skipped_count: number }>(
         '/cards/bulk-issue'
       );
-      setMessage(
-        `Generated ${res.data.issued_count} new ID card(s) (${res.data.skipped_count} already active).`
-      );
+      if (res.data.issued_count > 0) {
+        notify.success(`Generated ${res.data.issued_count} ID card(s) successfully.`);
+      } else {
+        notify.info('All eligible active members already have active ID cards.');
+      }
       await loadCards();
     } catch (err) {
-      setError(extractApiError(err));
+      notify.error(extractApiError(err, 'Unable to generate multiple ID cards.'));
+    } finally {
+      setBusyAction(false);
     }
   };
 
-  const handleReissue = async (cardId: number) => {
+  const handleConfirmCardAction = async (reason: string) => {
+    if (!cardConfirm || busyAction) return;
+    setBusyAction(true);
     setError(null);
     try {
-      const res = await apiClient.post<{ data: CardRecord }>(`/cards/${cardId}/reissue`, {
-        reason: revokeReason.trim() || 'Card replacement requested',
-      });
-      setPreviewCard(res.data.data);
-      setRevokeReason('');
-      setMessage(
-        `Replacement card ${res.data.data.card_number} issued. Previous QR code is now invalid.`
-      );
+      if (cardConfirm.type === 'reissue') {
+        const res = await apiClient.post<{ data: CardRecord }>(
+          `/cards/${cardConfirm.card.id}/reissue`,
+          { reason }
+        );
+        setPreviewCard(res.data.data);
+        notify.success('ID card replaced successfully.');
+      } else {
+        const res = await apiClient.post<{ data: CardRecord }>(
+          `/cards/${cardConfirm.card.id}/revoke`,
+          { reason }
+        );
+        setPreviewCard(res.data.data);
+        notify.success('ID card revoked successfully.');
+      }
+      setCardConfirm(null);
       await loadCards();
     } catch (err) {
-      setError(extractApiError(err));
-    }
-  };
-
-  const handleRevoke = async (cardId: number) => {
-    if (!revokeReason.trim()) {
-      setError('Please enter a reason before revoking an ID card.');
-      return;
-    }
-    setError(null);
-    try {
-      const res = await apiClient.post<{ data: CardRecord }>(`/cards/${cardId}/revoke`, {
-        reason: revokeReason.trim(),
-      });
-      setPreviewCard(res.data.data);
-      setRevokeReason('');
-      setMessage('ID card revoked. Verification will now fail for this card.');
-      await loadCards();
-    } catch (err) {
-      setError(extractApiError(err));
+      notify.error(extractApiError(err, 'Unable to update ID card status.'));
+    } finally {
+      setBusyAction(false);
     }
   };
 
   const downloadPdf = async (cardId: number, cardNumber: string) => {
+    if (busyAction) return;
+    setBusyAction(true);
     try {
       const res = await apiClient.get(`/cards/${cardId}/pdf`, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
@@ -132,13 +151,18 @@ export const CardsStudioPage: React.FC = () => {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
+      notify.success('ID card downloaded successfully.');
     } catch (err) {
-      setError(extractApiError(err));
+      notify.error(extractApiError(err, 'Unable to download ID card PDF.'));
+    } finally {
+      setBusyAction(false);
     }
   };
 
   return (
     <div className="space-y-6">
+      <LoadingOverlay show={busyAction && !cardConfirm} label="Processing ID card request..." />
+
       <PageHeader
         title="ID Cards"
         subtitle="Generate, preview, print, reissue, or revoke official membership ID cards."
@@ -146,8 +170,9 @@ export const CardsStudioPage: React.FC = () => {
           hasPermission('cards.bulk_issue') && (
             <button
               type="button"
+              disabled={busyAction}
               onClick={handleBulkGenerate}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-[#172B3A] hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-[#172B3A] hover:bg-slate-50 disabled:opacity-60"
             >
               <Layers className="h-4 w-4 text-[#1769AA]" />
               Generate Multiple ID Cards
@@ -156,12 +181,8 @@ export const CardsStudioPage: React.FC = () => {
         }
       />
 
-      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
-      {message && (
-        <ToastBanner type="success" message={message} onDismiss={() => setMessage(null)} />
-      )}
+      {error && <InlineAlert variant="error" message={error} onDismiss={() => setError(null)} />}
 
-      {/* 1. Member Selection */}
       {hasPermission('cards.issue') && (
         <form
           onSubmit={handleIssueIndividual}
@@ -174,6 +195,7 @@ export const CardsStudioPage: React.FC = () => {
             <select
               id="card-member"
               required
+              disabled={busyAction}
               value={selectedMemberId}
               onChange={(e) => setSelectedMemberId(e.target.value ? Number(e.target.value) : '')}
               className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
@@ -188,7 +210,8 @@ export const CardsStudioPage: React.FC = () => {
           </div>
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1769AA] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#12548A]"
+            disabled={busyAction}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1769AA] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#12548A] disabled:opacity-60"
           >
             <CreditCard className="h-4 w-4" />
             Generate ID Card
@@ -196,13 +219,11 @@ export const CardsStudioPage: React.FC = () => {
         </form>
       )}
 
-      {/* 2–5. Clean Light Card Workspace (Member Info, Front/Back Preview, PDF Download & Actions) */}
       {previewCard && (
         <section
           aria-label="Selected ID Card Preview and Actions"
           className="rounded-xl bg-white border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-5"
         >
-          {/* 2. Member Information & 4. Download PDF Action */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -220,15 +241,15 @@ export const CardsStudioPage: React.FC = () => {
             </div>
             <button
               type="button"
+              disabled={busyAction}
               onClick={() => downloadPdf(previewCard.id, previewCard.card_number)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#23965B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1B7A49]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#23965B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1B7A49] disabled:opacity-60"
             >
               <Download className="h-4 w-4" />
               Download Print-Ready PDF
             </button>
           </div>
 
-          {/* 3. Front and Back Card Preview (Print-ready 85.60 x 53.98 mm ratio) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 bg-[#F7F9FC] p-4 sm:p-6 rounded-xl border border-slate-200/80">
             {/* FRONT */}
             <div className="mx-auto w-full max-w-[380px] aspect-[85.6/53.98] rounded-xl bg-white text-[#172B3A] shadow-sm overflow-hidden flex flex-col justify-between border border-slate-300">
@@ -308,39 +329,31 @@ export const CardsStudioPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 5. Card Management Actions */}
           {previewCard.status === 'active' && hasPermission('cards.revoke') && (
-            <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
-              <input
-                type="text"
-                aria-label="Reason for card replacement or revocation"
-                value={revokeReason}
-                onChange={(e) => setRevokeReason(e.target.value)}
-                placeholder="Reason for replacing or revoking this card..."
-                className="min-h-11 flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-              />
+            <div className="flex flex-wrap justify-end gap-2.5 pt-2">
               <button
                 type="button"
-                onClick={() => handleReissue(previewCard.id)}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#F28C28] bg-[#FFF4E8] px-4 py-2 text-xs font-semibold text-[#B45309]"
+                disabled={busyAction}
+                onClick={() => setCardConfirm({ type: 'reissue', card: previewCard })}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#F28C28] bg-[#FFF4E8] px-4 py-2 text-xs font-semibold text-[#B45309] hover:bg-orange-100 disabled:opacity-60"
               >
                 <RefreshCw className="h-4 w-4" />
-                Reissue Card
+                Replace ID Card
               </button>
               <button
                 type="button"
-                onClick={() => handleRevoke(previewCard.id)}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#C62828] px-4 py-2 text-xs font-semibold text-white"
+                disabled={busyAction}
+                onClick={() => setCardConfirm({ type: 'revoke', card: previewCard })}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#C62828] px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60"
               >
                 <Ban className="h-4 w-4" />
-                Revoke Card
+                Revoke ID Card
               </button>
             </div>
           )}
         </section>
       )}
 
-      {/* 6. Issued Card History */}
       {loading ? (
         <LoadingSkeleton rows={4} />
       ) : cards.length === 0 ? (
@@ -355,7 +368,6 @@ export const CardsStudioPage: React.FC = () => {
             <h2 className="text-sm font-semibold text-[#172B3A]">Issued Card History</h2>
           </div>
 
-          {/* Mobile Cards */}
           <div className="sm:hidden divide-y divide-slate-200">
             {cards.map((c) => (
               <div key={c.id} className="p-4 space-y-2">
@@ -386,7 +398,6 @@ export const CardsStudioPage: React.FC = () => {
             ))}
           </div>
 
-          {/* Desktop Table */}
           <div className="hidden sm:block overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-sm">
               <thead className="bg-[#F7F9FC] text-left text-xs font-medium text-[#667085]">
@@ -437,6 +448,25 @@ export const CardsStudioPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmationModal
+        open={Boolean(cardConfirm)}
+        title={cardConfirm?.type === 'revoke' ? 'Revoke ID Card?' : 'Replace ID Card?'}
+        description={
+          cardConfirm?.type === 'revoke'
+            ? `Revoking card ${cardConfirm?.card.card_number} will immediately disable its QR verification.`
+            : `Replacing card ${cardConfirm?.card.card_number} will generate a new card and invalidate the old QR code.`
+        }
+        confirmLabel={cardConfirm?.type === 'revoke' ? 'Revoke Card' : 'Replace Card'}
+        variant={cardConfirm?.type === 'revoke' ? 'danger' : 'warning'}
+        requireReason
+        reasonLabel={
+          cardConfirm?.type === 'revoke' ? 'Reason for revocation' : 'Reason for replacement'
+        }
+        loading={busyAction}
+        onCancel={() => setCardConfirm(null)}
+        onConfirm={handleConfirmCardAction}
+      />
     </div>
   );
 };

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { History, UserCheck, ShieldCheck } from 'lucide-react';
-import { apiClient, extractApiError } from '../../lib/api';
+import { apiClient, extractApiError, extractFieldErrors } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
+import { FormError } from '../../components/feedback/FormError';
 import { useAuthStore } from '../../store/authStore';
 
 interface AuditRow {
@@ -79,8 +81,9 @@ export const GovernanceAdminPage: React.FC = () => {
   const [privMemberId, setPrivMemberId] = useState('');
   const [privType, setPrivType] = useState('locate');
   const [privReason, setPrivReason] = useState('');
+  const [privFieldErrors, setPrivFieldErrors] = useState<Record<string, string>>({});
+  const [submittingPriv, setSubmittingPriv] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -96,7 +99,9 @@ export const GovernanceAdminPage: React.FC = () => {
       setAuditEvents(aRes.data.data);
       setPrivacyRequests(pRes.data.data);
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err, 'Something went wrong while loading administration data.');
+      setError(msg);
+      notify.error(msg);
     } finally {
       setLoading(false);
     }
@@ -108,8 +113,10 @@ export const GovernanceAdminPage: React.FC = () => {
 
   const handleCreatePrivacyRequest = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingPriv) return;
+    setSubmittingPriv(true);
     setError(null);
-    setMessage(null);
+    setPrivFieldErrors({});
     try {
       await apiClient.post('/governance/privacy-requests', {
         public_member_id: privMemberId.trim(),
@@ -118,10 +125,13 @@ export const GovernanceAdminPage: React.FC = () => {
       });
       setPrivMemberId('');
       setPrivReason('');
-      setMessage('Privacy request recorded.');
+      notify.success('Privacy request logged successfully.');
       await loadData();
     } catch (err) {
-      setError(extractApiError(err));
+      setPrivFieldErrors(extractFieldErrors(err));
+      notify.error(extractApiError(err, 'Unable to log privacy request.'));
+    } finally {
+      setSubmittingPriv(false);
     }
   };
 
@@ -132,10 +142,7 @@ export const GovernanceAdminPage: React.FC = () => {
         subtitle="Review activity history, manage privacy requests, and inspect assigned roles."
       />
 
-      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
-      {message && (
-        <ToastBanner type="success" message={message} onDismiss={() => setMessage(null)} />
-      )}
+      {error && <InlineAlert variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {/* Section Tabs */}
       <div className="flex flex-wrap gap-2">
@@ -273,17 +280,22 @@ export const GovernanceAdminPage: React.FC = () => {
               >
                 <h2 className="text-sm font-semibold text-[#172B3A]">Log a Privacy Request</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input
-                    type="text"
-                    required
-                    aria-label="Member ID"
-                    value={privMemberId}
-                    onChange={(e) => setPrivMemberId(e.target.value)}
-                    placeholder="Member ID (e.g. AGCN-...)"
-                    className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-code"
-                  />
+                  <div>
+                    <input
+                      type="text"
+                      required
+                      disabled={submittingPriv}
+                      aria-label="Member ID"
+                      value={privMemberId}
+                      onChange={(e) => setPrivMemberId(e.target.value)}
+                      placeholder="Member ID (e.g. AGCN-...)"
+                      className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-code"
+                    />
+                    <FormError message={privFieldErrors.public_member_id} />
+                  </div>
                   <select
                     aria-label="Request type"
+                    disabled={submittingPriv}
                     value={privType}
                     onChange={(e) => setPrivType(e.target.value)}
                     className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
@@ -294,21 +306,26 @@ export const GovernanceAdminPage: React.FC = () => {
                     <option value="restrict">Restrict Processing</option>
                     <option value="erase">Remove Member Data</option>
                   </select>
-                  <input
-                    type="text"
-                    required
-                    aria-label="Request notes"
-                    value={privReason}
-                    onChange={(e) => setPrivReason(e.target.value)}
-                    placeholder="Request details..."
-                    className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
+                  <div>
+                    <input
+                      type="text"
+                      required
+                      disabled={submittingPriv}
+                      aria-label="Request notes"
+                      value={privReason}
+                      onChange={(e) => setPrivReason(e.target.value)}
+                      placeholder="Request details..."
+                      className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    />
+                    <FormError message={privFieldErrors.reason} />
+                  </div>
                 </div>
                 <button
                   type="submit"
-                  className="min-h-11 rounded-lg bg-[#1769AA] px-5 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
+                  disabled={submittingPriv}
+                  className="min-h-11 rounded-lg bg-[#1769AA] px-5 py-2 text-sm font-semibold text-white hover:bg-[#12548A] disabled:opacity-60"
                 >
-                  Submit Request
+                  {submittingPriv ? 'Submitting...' : 'Submit Request'}
                 </button>
               </form>
 

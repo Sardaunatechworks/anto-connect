@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { apiClient, initializeCsrfCookie, setMemorySessionToken } from '../lib/api';
+import { notify } from '../lib/notify';
 import type { AuthUser } from '../types/domain';
 
 interface AuthState {
@@ -98,6 +99,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } finally {
       setMemorySessionToken(null);
       set({ user: null, mfaRequired: false, mfaChallengeToken: null });
+      notify.success('Logout successful.');
     }
   },
 

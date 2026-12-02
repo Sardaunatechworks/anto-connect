@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { MapPin, Search, AlertTriangle } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
 import type { LocationUnit } from '../../types/domain';
 
 export const LocationsMasterPage: React.FC = () => {
@@ -24,7 +25,11 @@ export const LocationsMasterPage: React.FC = () => {
         setLgas(res.data.data);
         if (res.data.data[0]) setSelectedLga(res.data.data[0].id);
       })
-      .catch((err) => setError(extractApiError(err)))
+      .catch((err) => {
+        const msg = extractApiError(err, 'Unable to load locations.');
+        setError(msg);
+        notify.error(msg);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -38,7 +43,11 @@ export const LocationsMasterPage: React.FC = () => {
         setWards(res.data.data);
         if (res.data.data[0]) setSelectedWard(res.data.data[0].id);
       })
-      .catch((err) => setError(extractApiError(err)));
+      .catch((err) => {
+        const msg = extractApiError(err, 'Unable to load locations.');
+        setError(msg);
+        notify.error(msg);
+      });
   }, [selectedLga]);
 
   useEffect(() => {
@@ -48,7 +57,11 @@ export const LocationsMasterPage: React.FC = () => {
         params: { unit_type: 'pu', parent_id: selectedWard },
       })
       .then((res) => setPus(res.data.data))
-      .catch((err) => setError(extractApiError(err)));
+      .catch((err) => {
+        const msg = extractApiError(err, 'Unable to load locations.');
+        setError(msg);
+        notify.error(msg);
+      });
   }, [selectedWard]);
 
   const filteredPus = pus.filter((pu) => {
@@ -66,7 +79,7 @@ export const LocationsMasterPage: React.FC = () => {
         subtitle="Jigawa State hierarchy across Local Government Areas, Wards, and Polling Units."
       />
 
-      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
+      {error && <InlineAlert variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {pendingCount > 0 && (
         <div className="rounded-xl bg-[#FFF4E8] px-4 py-3 text-xs text-[#B45309] border border-[#F28C28]/40 flex items-start gap-2.5">

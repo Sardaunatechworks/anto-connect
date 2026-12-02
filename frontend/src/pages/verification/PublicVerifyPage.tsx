@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ShieldCheck, ShieldX, Search, Camera, CameraOff } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { notify } from '../../lib/notify';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
 
 interface VerifyResult {
   valid: boolean;
@@ -52,8 +53,15 @@ export const PublicVerifyPage: React.FC = () => {
         `/verify/${encodeURIComponent(cleaned)}`
       );
       setResult(res.data.data);
+      if (res.data.data.valid) {
+        notify.success('ID card verified as valid.');
+      } else {
+        notify.warning('ID card is invalid or inactive.');
+      }
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err, 'Unable to verify this ID card.');
+      setError(msg);
+      notify.error(msg);
       setResult(null);
     } finally {
       setLoading(false);
@@ -196,7 +204,7 @@ export const PublicVerifyPage: React.FC = () => {
 
           {error && (
             <div className="mt-4">
-              <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />
+              <InlineAlert variant="error" message={error} onDismiss={() => setError(null)} />
             </div>
           )}
 

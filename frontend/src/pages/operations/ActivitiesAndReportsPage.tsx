@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarPlus, Download, FileSpreadsheet, CalendarDays } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import { LocationCascadeSelect } from '../../components/common/LocationCascadeSelect';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
+import { FormError } from '../../components/feedback/FormError';
 import { useAuthStore } from '../../store/authStore';
 import type { DashboardSummary } from '../../types/domain';
 
@@ -31,10 +33,12 @@ export const ActivitiesAndReportsPage: React.FC = () => {
   const [notes, setNotes] = useState('');
   const [lgaId, setLgaId] = useState<number | ''>('');
   const [wardId, setWardId] = useState<number | ''>('');
+  const [savingActivity, setSavingActivity] = useState(false);
 
   const [exportPurpose, setExportPurpose] = useState('');
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -46,7 +50,9 @@ export const ActivitiesAndReportsPage: React.FC = () => {
       setActivities(actRes.data.data);
       setSummary(sumRes.data.data);
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err, 'Something went wrong while loading activities and reports.');
+      setError(msg);
+      notify.error(msg);
     } finally {
       setLoading(false);
     }
@@ -58,8 +64,9 @@ export const ActivitiesAndReportsPage: React.FC = () => {
 
   const createActivity = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingActivity) return;
+    setSavingActivity(true);
     setError(null);
-    setMessage(null);
     try {
       await apiClient.post('/activities', {
         title: title.trim(),
@@ -72,21 +79,26 @@ export const ActivitiesAndReportsPage: React.FC = () => {
       setTitle('');
       setAttendance('');
       setNotes('');
-      setMessage('Activity recorded.');
+      notify.success('Activity recorded successfully.');
       await loadData();
     } catch (err) {
-      setError(extractApiError(err));
+      notify.error(extractApiError(err, 'Unable to save activity.'));
+    } finally {
+      setSavingActivity(false);
     }
   };
 
   const handleScopedExport = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (exporting) return;
     if (exportPurpose.trim().length < 10) {
-      setError('Please enter a brief purpose (at least 10 characters) for this export.');
+      setExportError('Please enter a brief purpose (at least 10 characters).');
+      notify.warning('Some required fields are incomplete.');
       return;
     }
-    setError(null);
-    setMessage(null);
+    setExportError(null);
+    setExporting(true);
+    notify.info('Your report is being prepared.');
     try {
       const res = await apiClient.post(
         '/reports/export-members',
@@ -105,9 +117,11 @@ export const ActivitiesAndReportsPage: React.FC = () => {
       link.remove();
       window.URL.revokeObjectURL(url);
       setExportPurpose('');
-      setMessage('Member report downloaded.');
+      notify.success('Report generated successfully.');
     } catch (err) {
-      setError(extractApiError(err));
+      notify.error(extractApiError(err, 'Unable to generate report.'));
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -118,12 +132,8 @@ export const ActivitiesAndReportsPage: React.FC = () => {
         subtitle="View location summaries, export authorized rosters, and log coordination meetings."
       />
 
-      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
-      {message && (
-        <ToastBanner type="success" message={message} onDismiss={() => setMessage(null)} />
-      )}
+      {error && <InlineAlert variant="error" message={error} onDismiss={() => setError(null)} />}
 
-      {/* Location-based Summary Report */}
       {summary && (
         <div className="rounded-xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
           <div className="px-5 py-3.5 border-b border-slate-200">
@@ -162,7 +172,6 @@ export const ActivitiesAndReportsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Authorized Roster Export */}
       {hasPermission('exports.execute') && (
         <form
           onSubmit={handleScopedExport}
@@ -173,27 +182,34 @@ export const ActivitiesAndReportsPage: React.FC = () => {
             <h2 className="text-sm font-semibold text-[#172B3A]">Export Membership Report (CSV)</h2>
           </div>
           <div className="flex flex-col sm:flex-row gap-2.5">
-            <input
-              type="text"
-              required
-              aria-label="Purpose of export"
-              value={exportPurpose}
-              onChange={(e) => setExportPurpose(e.target.value)}
-              placeholder="Enter reason for downloading this report..."
-              className="min-h-11 flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-            />
+            <div className="flex-1">
+              <input
+                type="text"
+                required
+                disabled={exporting}
+                aria-label="Purpose of export"
+                value={exportPurpose}
+                onChange={(e) => {
+                  setExportPurpose(e.target.value);
+                  if (exportError) setExportError(null);
+                }}
+                placeholder="Enter reason for downloading this report..."
+                className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+              />
+              <FormError message={exportError} />
+            </div>
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1769AA] px-5 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
+              disabled={exporting}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1769AA] px-5 py-2 text-sm font-semibold text-white hover:bg-[#12548A] disabled:opacity-60"
             >
               <Download className="h-4 w-4" />
-              Download CSV
+              {exporting ? 'Preparing...' : 'Download CSV'}
             </button>
           </div>
         </form>
       )}
 
-      {/* Record Activity */}
       {hasPermission('activities.create') && (
         <form
           onSubmit={createActivity}
@@ -225,6 +241,7 @@ export const ActivitiesAndReportsPage: React.FC = () => {
                 id="act-title"
                 type="text"
                 required
+                disabled={savingActivity}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Monthly Ward Coordination Meeting"
@@ -239,6 +256,7 @@ export const ActivitiesAndReportsPage: React.FC = () => {
                 id="act-date"
                 type="date"
                 required
+                disabled={savingActivity}
                 value={activityDate}
                 onChange={(e) => setActivityDate(e.target.value)}
                 className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -255,6 +273,7 @@ export const ActivitiesAndReportsPage: React.FC = () => {
                 id="act-att"
                 type="number"
                 min={1}
+                disabled={savingActivity}
                 value={attendance}
                 onChange={(e) => setAttendance(e.target.value)}
                 placeholder="e.g. 24"
@@ -268,6 +287,7 @@ export const ActivitiesAndReportsPage: React.FC = () => {
               <input
                 id="act-notes"
                 type="text"
+                disabled={savingActivity}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Brief summary of meeting outcomes..."
@@ -279,15 +299,15 @@ export const ActivitiesAndReportsPage: React.FC = () => {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="min-h-11 rounded-lg bg-[#23965B] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1B7A49]"
+              disabled={savingActivity}
+              className="min-h-11 rounded-lg bg-[#23965B] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1B7A49] disabled:opacity-60"
             >
-              Save Activity
+              {savingActivity ? 'Saving...' : 'Save Activity'}
             </button>
           </div>
         </form>
       )}
 
-      {/* Activity Records List */}
       {loading ? (
         <LoadingSkeleton rows={3} />
       ) : activities.length === 0 ? (

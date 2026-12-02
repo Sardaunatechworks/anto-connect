@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Settings, ShieldCheck } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
 
 export const SettingsPage: React.FC = () => {
   const [wardSlots, setWardSlots] = useState<number>(5);
@@ -12,7 +13,6 @@ export const SettingsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     apiClient
@@ -28,26 +28,26 @@ export const SettingsPage: React.FC = () => {
         setNinEnabled(Boolean(res.data.data.nin_collection_enabled));
         setVinMode(res.data.data.vin_mode ?? 'optional');
       })
-      .catch((err) => setError(extractApiError(err)))
+      .catch((err) => {
+        const msg = extractApiError(err, 'Unable to load system configuration.');
+        setError(msg);
+        notify.error(msg);
+      })
       .finally(() => setLoading(false));
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
     setError(null);
-    setMessage(null);
     try {
       await apiClient.post('/governance/settings', {
         ward_committee_slots: wardSlots,
       });
-      setMessage(
-        `System configuration updated. Total committee capacity is now ${
-          wardSlots === 5 ? '6,943' : '6,965'
-        } positions.`
-      );
+      notify.success('Settings updated successfully.');
     } catch (err) {
-      setError(extractApiError(err));
+      notify.error(extractApiError(err, 'Unable to save settings. Please try again.'));
     } finally {
       setSaving(false);
     }
@@ -60,10 +60,7 @@ export const SettingsPage: React.FC = () => {
         subtitle="Manage committee capacity, privacy rules, and branding configuration."
       />
 
-      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
-      {message && (
-        <ToastBanner type="success" message={message} onDismiss={() => setMessage(null)} />
-      )}
+      {error && <InlineAlert variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {loading ? (
         <LoadingSkeleton rows={3} />

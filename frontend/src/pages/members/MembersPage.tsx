@@ -8,15 +8,19 @@ import {
   Edit3,
   Check,
   Lock,
+  Archive,
 } from 'lucide-react';
-import { apiClient, extractApiError } from '../../lib/api';
+import { apiClient, extractApiError, extractFieldErrors } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { LocationCascadeSelect } from '../../components/common/LocationCascadeSelect';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { ModalSheet } from '../../components/ui/ModalSheet';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
+import { FormError } from '../../components/feedback/FormError';
+import { ConfirmationModal } from '../../components/feedback/ConfirmationModal';
 import { Pagination } from '../../components/ui/Pagination';
 import { useAuthStore } from '../../store/authStore';
 import type { MemberRecord } from '../../types/domain';
@@ -41,17 +45,14 @@ export const MembersPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [filterLgaId, setFilterLgaId] = useState<number | ''>('');
   const [filterWardId, setFilterWardId] = useState<number | ''>('');
   const [filterPuId, setFilterPuId] = useState<number | ''>('');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
-  // Registration Modal (4-Step Guided Flow)
+  // Registration Modal (4-Step)
   const [registerOpen, setRegisterOpen] = useState(searchParams.get('register') === '1');
   const [regConfig, setRegConfig] = useState<RegistrationConfig | null>(null);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -67,8 +68,9 @@ export const MembersPage: React.FC = () => {
   const [vin, setVin] = useState('');
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [regFieldErrors, setRegFieldErrors] = useState<Record<string, string>>({});
 
-  // Profile & Edit Modal
+  // Profile, Edit & Archive Confirmation
   const [selectedMember, setSelectedMember] = useState<MemberRecord | null>(null);
   const [memberHistory, setMemberHistory] = useState<
     Array<{
@@ -83,11 +85,15 @@ export const MembersPage: React.FC = () => {
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editEmail, setEditEmail] = useState('');
+  const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({});
   const [savingEdit, setSavingEdit] = useState(false);
+
+  const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false);
+  const [archiving, setArchiving] = useState(false);
 
   const loadMembers = async (targetPage = page) => {
     setLoading(true);
-    setError(null);
+    setLoadError(null);
     try {
       const res = await apiClient.get<{
         data: MemberRecord[];
@@ -105,7 +111,9 @@ export const MembersPage: React.FC = () => {
       setMembers(res.data.data);
       setTotalMembers(res.data.meta?.total ?? res.data.data.length);
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err, 'Something went wrong while loading members.');
+      setLoadError(msg);
+      notify.error(msg);
     } finally {
       setLoading(false);
     }
@@ -163,6 +171,7 @@ export const MembersPage: React.FC = () => {
     setAddress('');
     setVin('');
     setPrivacyAccepted(false);
+    setRegFieldErrors({});
     setStep(1);
     sessionStorage.removeItem(DRAFT_STORAGE_KEY);
   };
@@ -173,24 +182,30 @@ export const MembersPage: React.FC = () => {
   };
 
   const submitMember = async (saveAsDraft: boolean) => {
+    if (submitting) return;
+    setRegFieldErrors({});
+
     if (!fullName.trim()) {
-      setError('Please enter the member full name.');
+      setRegFieldErrors({ full_name: 'Please enter the member full name.' });
+      notify.warning('Some required fields are incomplete.');
       setStep(1);
       return;
     }
     if (!puId) {
-      setError('Please select a verified LGA, Ward, and Polling Unit.');
+      setRegFieldErrors({ pu_id: 'Please select a verified LGA, Ward, and Polling Unit.' });
+      notify.warning('Some required fields are incomplete.');
       setStep(3);
       return;
     }
     if (!saveAsDraft && !privacyAccepted) {
-      setError('Please confirm the data collection notice before submitting.');
+      setRegFieldErrors({
+        privacy_notice_accepted: 'Please confirm the member data notice before submitting.',
+      });
+      notify.warning('Some required fields are incomplete.');
       return;
     }
 
     setSubmitting(true);
-    setError(null);
-    setSuccessMsg(null);
     try {
       const res = await apiClient.post<{
         data: MemberRecord;
@@ -212,16 +227,18 @@ export const MembersPage: React.FC = () => {
 
       resetForm();
       closeRegister();
-      setSuccessMsg(
-        res.data.duplicate_flagged
-          ? `Member ${res.data.data.public_member_id} submitted and flagged for duplicate review.`
-          : saveAsDraft
-            ? `Draft saved for ${res.data.data.full_name} (${res.data.data.public_member_id}).`
-            : `Member ${res.data.data.full_name} (${res.data.data.public_member_id}) submitted for approval.`
-      );
+
+      if (res.data.duplicate_flagged) {
+        notify.warning('This record requires further review due to a possible duplicate match.');
+      } else if (saveAsDraft) {
+        notify.info('Your changes have been saved as a draft.');
+      } else {
+        notify.success('Member registered successfully.');
+      }
       await loadMembers(1);
     } catch (err) {
-      setError(extractApiError(err));
+      setRegFieldErrors(extractFieldErrors(err));
+      notify.error(extractApiError(err, 'Unable to save member registration. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -230,6 +247,7 @@ export const MembersPage: React.FC = () => {
   const openProfile = async (member: MemberRecord) => {
     setSelectedMember(member);
     setEditing(false);
+    setEditFieldErrors({});
     setEditName(member.full_name);
     setEditPhone(member.phone ?? '');
     setEditEmail(member.email ?? '');
@@ -248,16 +266,17 @@ export const MembersPage: React.FC = () => {
       }>(`/members/${member.id}`);
       setSelectedMember(res.data.data.member);
       setMemberHistory(res.data.data.status_history);
-    } catch {
+    } catch (err) {
+      notify.error(extractApiError(err, 'Unable to load member details.'));
       setMemberHistory([]);
     }
   };
 
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedMember) return;
+    if (!selectedMember || savingEdit) return;
     setSavingEdit(true);
-    setError(null);
+    setEditFieldErrors({});
     try {
       const res = await apiClient.patch<{ data: MemberRecord }>(`/members/${selectedMember.id}`, {
         full_name: editName.trim(),
@@ -267,12 +286,32 @@ export const MembersPage: React.FC = () => {
       });
       setSelectedMember(res.data.data);
       setEditing(false);
-      setSuccessMsg(`Updated ${res.data.data.full_name}'s record.`);
+      notify.success('Member updated successfully.');
       await loadMembers(page);
     } catch (err) {
-      setError(extractApiError(err));
+      setEditFieldErrors(extractFieldErrors(err));
+      notify.error(extractApiError(err, 'Unable to save changes. Please try again.'));
     } finally {
       setSavingEdit(false);
+    }
+  };
+
+  const handleArchiveMember = async (reason: string) => {
+    if (!selectedMember || archiving) return;
+    setArchiving(true);
+    try {
+      const res = await apiClient.patch<{ data: MemberRecord }>(`/members/${selectedMember.id}`, {
+        status_transition: 'withdrawn_archived',
+        reason,
+      });
+      setSelectedMember(res.data.data);
+      setArchiveConfirmOpen(false);
+      notify.success('Member record archived successfully.');
+      await loadMembers(page);
+    } catch (err) {
+      notify.error(extractApiError(err, 'Unable to archive member record.'));
+    } finally {
+      setArchiving(false);
     }
   };
 
@@ -295,12 +334,10 @@ export const MembersPage: React.FC = () => {
         }
       />
 
-      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
-      {successMsg && (
-        <ToastBanner type="success" message={successMsg} onDismiss={() => setSuccessMsg(null)} />
+      {loadError && (
+        <InlineAlert variant="error" message={loadError} onDismiss={() => setLoadError(null)} />
       )}
 
-      {/* Search & Location/Status Filters */}
       <form
         onSubmit={handleSearch}
         className="rounded-xl bg-white p-4 border border-slate-200 shadow-2xs space-y-3"
@@ -360,7 +397,6 @@ export const MembersPage: React.FC = () => {
         />
       </form>
 
-      {/* Member Directory List */}
       {loading ? (
         <LoadingSkeleton rows={5} />
       ) : members.length === 0 ? (
@@ -383,7 +419,6 @@ export const MembersPage: React.FC = () => {
         />
       ) : (
         <div className="rounded-xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
-          {/* Mobile Cards (< 768px) */}
           <div className="md:hidden divide-y divide-slate-200">
             {members.map((m) => (
               <div key={m.id} className="p-4 space-y-2.5">
@@ -411,7 +446,6 @@ export const MembersPage: React.FC = () => {
             ))}
           </div>
 
-          {/* Desktop Table (>= 768px) */}
           <div className="hidden md:block overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-sm">
               <thead className="bg-[#F7F9FC] text-left text-xs font-medium text-[#667085]">
@@ -485,7 +519,6 @@ export const MembersPage: React.FC = () => {
         }`}
       >
         <div className="space-y-5">
-          {/* Progress Steps */}
           <div className="grid grid-cols-4 gap-2">
             {[
               { n: 1, label: 'Personal' },
@@ -528,6 +561,7 @@ export const MembersPage: React.FC = () => {
                   placeholder="Enter member full name"
                   className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                 />
+                <FormError message={regFieldErrors.full_name} />
               </div>
 
               {regConfig?.dob_mode !== 'off' && (
@@ -543,6 +577,7 @@ export const MembersPage: React.FC = () => {
                     onChange={(e) => setDob(e.target.value)}
                     className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                   />
+                  <FormError message={regFieldErrors.dob} />
                 </div>
               )}
 
@@ -600,6 +635,7 @@ export const MembersPage: React.FC = () => {
                   placeholder="+234 800 000 0000"
                   className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                 />
+                <FormError message={regFieldErrors.phone} />
               </div>
 
               <div>
@@ -617,6 +653,7 @@ export const MembersPage: React.FC = () => {
                   placeholder="member@example.org"
                   className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                 />
+                <FormError message={regFieldErrors.email} />
               </div>
 
               {regConfig?.address_mode !== 'off' && (
@@ -669,6 +706,7 @@ export const MembersPage: React.FC = () => {
                   setPuId(p);
                 }}
               />
+              <FormError message={regFieldErrors.pu_id} />
 
               {regConfig?.vin_mode !== 'off' && (
                 <div>
@@ -683,6 +721,7 @@ export const MembersPage: React.FC = () => {
                     placeholder="Optional voter card number"
                     className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-code"
                   />
+                  <FormError message={regFieldErrors.vin} />
                 </div>
               )}
 
@@ -721,7 +760,7 @@ export const MembersPage: React.FC = () => {
                   <span className="text-[#172B3A]">{email || '—'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#667085]">Polling Unit Selected</span>
+                  <span className="text-[#667085]">Polling Unit</span>
                   <span className="font-medium text-[#1769AA]">
                     {puId ? 'Selected' : 'Missing — go to Step 3'}
                   </span>
@@ -745,6 +784,7 @@ export const MembersPage: React.FC = () => {
                     I confirm the member has been informed and consents to this registration.
                   </span>
                 </label>
+                <FormError message={regFieldErrors.privacy_notice_accepted} />
               </div>
 
               <div className="flex flex-wrap justify-between gap-2 pt-2">
@@ -760,9 +800,9 @@ export const MembersPage: React.FC = () => {
                     type="button"
                     disabled={submitting}
                     onClick={() => submitMember(true)}
-                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-[#172B3A] hover:bg-slate-50"
+                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-[#172B3A] hover:bg-slate-50 disabled:opacity-60"
                   >
-                    Save Draft
+                    {submitting ? 'Saving...' : 'Save Draft'}
                   </button>
                   <button
                     type="button"
@@ -780,7 +820,7 @@ export const MembersPage: React.FC = () => {
         </div>
       </ModalSheet>
 
-      {/* Member Profile, Edit & History Sheet */}
+      {/* Member Profile, Edit & Archive Sheet */}
       <ModalSheet
         open={Boolean(selectedMember)}
         onClose={() => setSelectedMember(null)}
@@ -791,23 +831,41 @@ export const MembersPage: React.FC = () => {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <StatusBadge status={selectedMember.status} />
-              {hasPermission('members.update') &&
-                ['draft', 'needs_correction', 'active'].includes(selectedMember.status) && (
+              <div className="flex flex-wrap gap-2">
+                {hasPermission('members.update') &&
+                  ['draft', 'needs_correction', 'active'].includes(selectedMember.status) && (
+                    <button
+                      type="button"
+                      onClick={() => setEditing((v) => !v)}
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#172B3A] hover:bg-slate-50"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                      {editing ? 'Cancel Edit' : 'Edit Details'}
+                    </button>
+                  )}
+                {hasPermission('reviews.decide') && selectedMember.status === 'active' && (
                   <button
                     type="button"
-                    onClick={() => setEditing((v) => !v)}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#172B3A] hover:bg-slate-50"
+                    onClick={() => setArchiveConfirmOpen(true)}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-200 bg-[#FEF2F2] px-3 py-1.5 text-xs font-semibold text-[#C62828] hover:bg-red-100"
                   >
-                    <Edit3 className="h-3.5 w-3.5" />
-                    {editing ? 'Cancel Edit' : 'Edit Details'}
+                    <Archive className="h-3.5 w-3.5" />
+                    Archive Member
                   </button>
                 )}
+              </div>
             </div>
 
             {editing ? (
-              <form onSubmit={handleSaveEdit} className="space-y-3 rounded-xl bg-[#F7F9FC] p-4 border border-slate-200">
+              <form
+                onSubmit={handleSaveEdit}
+                className="space-y-3 rounded-xl bg-[#F7F9FC] p-4 border border-slate-200"
+              >
                 <div>
-                  <label htmlFor="edit-name" className="block text-xs font-medium text-[#172B3A] mb-1">
+                  <label
+                    htmlFor="edit-name"
+                    className="block text-xs font-medium text-[#172B3A] mb-1"
+                  >
                     Full Name
                   </label>
                   <input
@@ -818,10 +876,14 @@ export const MembersPage: React.FC = () => {
                     onChange={(e) => setEditName(e.target.value)}
                     className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
+                  <FormError message={editFieldErrors.full_name} />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="edit-phone" className="block text-xs font-medium text-[#172B3A] mb-1">
+                    <label
+                      htmlFor="edit-phone"
+                      className="block text-xs font-medium text-[#172B3A] mb-1"
+                    >
                       Phone
                     </label>
                     <input
@@ -831,9 +893,13 @@ export const MembersPage: React.FC = () => {
                       onChange={(e) => setEditPhone(e.target.value)}
                       className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                     />
+                    <FormError message={editFieldErrors.phone} />
                   </div>
                   <div>
-                    <label htmlFor="edit-email" className="block text-xs font-medium text-[#172B3A] mb-1">
+                    <label
+                      htmlFor="edit-email"
+                      className="block text-xs font-medium text-[#172B3A] mb-1"
+                    >
                       Email
                     </label>
                     <input
@@ -843,12 +909,13 @@ export const MembersPage: React.FC = () => {
                       onChange={(e) => setEditEmail(e.target.value)}
                       className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                     />
+                    <FormError message={editFieldErrors.email} />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="min-h-11 rounded-lg bg-[#1769AA] px-4 py-2 text-sm font-semibold text-white"
+                  className="min-h-11 rounded-lg bg-[#1769AA] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
                 >
                   {savingEdit ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -896,6 +963,19 @@ export const MembersPage: React.FC = () => {
           </div>
         )}
       </ModalSheet>
+
+      <ConfirmationModal
+        open={archiveConfirmOpen}
+        title="Archive Member Record?"
+        description={`Archiving ${selectedMember?.full_name ?? 'this member'} will deactivate their membership and revoke any active ID card.`}
+        confirmLabel="Archive Member"
+        variant="danger"
+        requireReason
+        reasonLabel="Reason for archiving"
+        loading={archiving}
+        onCancel={() => setArchiveConfirmOpen(false)}
+        onConfirm={handleArchiveMember}
+      />
     </div>
   );
 };

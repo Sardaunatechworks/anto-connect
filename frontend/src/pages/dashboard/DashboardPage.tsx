@@ -10,11 +10,12 @@ import {
   Plus,
 } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import type { DashboardSummary } from '../../types/domain';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { SummaryCard } from '../../components/ui/SummaryCard';
 import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useAuthStore } from '../../store/authStore';
 
@@ -41,10 +42,18 @@ export const DashboardPage: React.FC = () => {
         : Promise.resolve({ data: { data: [] } }),
     ])
       .then(([dashRes, actRes]) => {
-        setSummary(dashRes.data.data);
+        const dash = dashRes.data.data;
+        setSummary(dash);
         setActivities(actRes.data.data.slice(0, 5));
+        if (dash.queues.pending_member_reviews > 0 && hasPermission('reviews.view')) {
+          notify.info('You have pending applications to review.');
+        }
       })
-      .catch((err) => setError(extractApiError(err)))
+      .catch((err) => {
+        const msg = extractApiError(err, 'Something went wrong while loading dashboard data.');
+        setError(msg);
+        notify.error(msg);
+      })
       .finally(() => setLoading(false));
   }, [hasPermission]);
 
@@ -61,7 +70,7 @@ export const DashboardPage: React.FC = () => {
     return (
       <div className="space-y-4">
         <PageHeader title="Dashboard" />
-        <ToastBanner type="error" message={error ?? 'Unable to load dashboard data.'} />
+        <InlineAlert variant="error" message={error ?? 'Unable to load dashboard data.'} />
       </div>
     );
   }
@@ -104,7 +113,6 @@ export const DashboardPage: React.FC = () => {
         }
       />
 
-      {/* 4 Core Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           label="Active Members"
@@ -140,7 +148,6 @@ export const DashboardPage: React.FC = () => {
         />
       </div>
 
-      {/* Empty State CTA when no members exist yet */}
       {totalMembersInScope === 0 && (
         <EmptyState
           icon={Users}
@@ -160,9 +167,7 @@ export const DashboardPage: React.FC = () => {
         />
       )}
 
-      {/* LGA Overview + Pending & Recent Activities */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LGA Overview (2 cols on desktop) */}
         <div className="lg:col-span-2 rounded-xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
             <h2 className="text-base font-semibold text-[#172B3A]">LGA Overview</h2>
@@ -178,7 +183,6 @@ export const DashboardPage: React.FC = () => {
             <div className="p-6 text-sm text-[#667085]">No LGA summary available for your role.</div>
           ) : (
             <>
-              {/* Mobile cards (< 640px) */}
               <div className="sm:hidden divide-y divide-slate-200">
                 {summary.lga_breakdown.map((row) => (
                   <div key={row.lga_code} className="p-4 space-y-2">
@@ -210,7 +214,6 @@ export const DashboardPage: React.FC = () => {
                 ))}
               </div>
 
-              {/* Desktop / Tablet table (>= 640px) */}
               <div className="hidden sm:block overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-sm">
                   <thead className="bg-[#F7F9FC] text-left text-xs font-medium text-[#667085]">
@@ -245,7 +248,6 @@ export const DashboardPage: React.FC = () => {
           )}
         </div>
 
-        {/* Pending Actions & Recent Activities */}
         <div className="space-y-6">
           <div className="rounded-xl bg-white border border-slate-200 shadow-2xs p-5 space-y-3">
             <h2 className="text-base font-semibold text-[#172B3A]">Pending Actions</h2>
@@ -311,7 +313,6 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Membership Summary */}
       <div className="rounded-xl bg-white border border-slate-200 shadow-2xs p-5">
         <h2 className="text-base font-semibold text-[#172B3A] mb-3">Membership Summary</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">

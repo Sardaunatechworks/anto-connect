@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
-import { extractApiError } from '../../lib/api';
-import { ToastBanner } from '../../components/ui/ToastBanner';
+import { extractApiError, extractFieldErrors } from '../../lib/api';
+import { notify } from '../../lib/notify';
+import { InlineAlert } from '../../components/feedback/InlineAlert';
+import { FormError } from '../../components/feedback/FormError';
 import { ModalSheet } from '../../components/ui/ModalSheet';
 
 export const LoginPage: React.FC = () => {
@@ -15,29 +17,44 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [forgotOpen, setForgotOpen] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError(null);
+    setFieldErrors({});
     try {
       const res = await login(email.trim(), password);
-      if (!res.mfaRequired) {
+      if (res.mfaRequired) {
+        notify.info('Please enter your 6-digit verification code.');
+      } else {
+        notify.success('Login successful.');
         navigate('/dashboard');
       }
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err, 'Login failed. Check your credentials and try again.');
+      setError(msg);
+      setFieldErrors(extractFieldErrors(err));
+      notify.error(msg);
     }
   };
 
   const handleVerifyMfa = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError(null);
+    setFieldErrors({});
     try {
       await verifyMfa(mfaCode.trim());
+      notify.success('Login successful.');
       navigate('/dashboard');
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err, 'Invalid verification code. Please try again.');
+      setError(msg);
+      setFieldErrors(extractFieldErrors(err));
+      notify.error(msg);
     }
   };
 
@@ -59,7 +76,7 @@ export const LoginPage: React.FC = () => {
 
           {error && (
             <div className="mt-5">
-              <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />
+              <InlineAlert variant="error" message={error} onDismiss={() => setError(null)} />
             </div>
           )}
 
@@ -82,6 +99,7 @@ export const LoginPage: React.FC = () => {
                   placeholder="name@organization.org"
                   className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#172B3A]"
                 />
+                <FormError message={fieldErrors.email} />
               </div>
 
               <div>
@@ -119,6 +137,7 @@ export const LoginPage: React.FC = () => {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                <FormError message={fieldErrors.password} />
               </div>
 
               <button
@@ -156,6 +175,7 @@ export const LoginPage: React.FC = () => {
                   placeholder="000000"
                   className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-center text-lg font-code tracking-widest text-[#172B3A]"
                 />
+                <FormError message={fieldErrors.code} />
               </div>
 
               <button
