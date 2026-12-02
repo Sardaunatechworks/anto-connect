@@ -1,0 +1,2951 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-01T21:43:19.244306+00:00",
+  "organization": {
+    "code": "AGCN-CENTRAL",
+    "name": "ANTO Grassroots Coordination Network (Central Secretariat)"
+  },
+  "state": {
+    "code": "17",
+    "name": "Jigawa",
+    "lgas": [
+      {
+        "code": "17-06",
+        "name": "Dutse",
+        "source_file": "Dutse LGA Polling Units Directory - Jigawa State.docx",
+        "source_sha256": "a95483b89dbc46c75104aaef88bb9be894c88410cfb9f0ac9bda970e145c0874",
+        "ward_count": 11,
+        "pu_count": 267,
+        "verified_pu_count": 264,
+        "placeholder_pu_count": 3,
+        "wards": [
+          {
+            "ordinal": 1,
+            "name": "Abaya",
+            "code": "17-06-01",
+            "declared_pu_count": 15,
+            "polling_units": [
+              {
+                "code": "17-06-01-001",
+                "name": "ABAYA PRI. SCH.",
+                "display_label": "17-06-01-001 — ABAYA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-002",
+                "name": "BAKAWA",
+                "display_label": "17-06-01-002 — BAKAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-003",
+                "name": "DAGWAJE PRI. SCHOOL",
+                "display_label": "17-06-01-003 — DAGWAJE PRI. SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-004",
+                "name": "DOGON JEJI",
+                "display_label": "17-06-01-004 — DOGON JEJI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-005",
+                "name": "DUHUWA",
+                "display_label": "17-06-01-005 — DUHUWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-006",
+                "name": "GIDAN MAIDAWA",
+                "display_label": "17-06-01-006 — GIDAN MAIDAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-007",
+                "name": "GIDAN TSAMIYA",
+                "display_label": "17-06-01-007 — GIDAN TSAMIYA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-008",
+                "name": "BOTAI",
+                "display_label": "17-06-01-008 — BOTAI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-009",
+                "name": "KYARAN PRI. SCHOOL",
+                "display_label": "17-06-01-009 — KYARAN PRI. SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-010",
+                "name": "MALORI",
+                "display_label": "17-06-01-010 — MALORI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-011",
+                "name": "TABOBO PRI. SCH.",
+                "display_label": "17-06-01-011 — TABOBO PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-012",
+                "name": "CHINAR/BOTAI",
+                "display_label": "17-06-01-012 — CHINAR/BOTAI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-013",
+                "name": "ABAYA DISPENSARY",
+                "display_label": "17-06-01-013 — ABAYA DISPENSARY",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-014",
+                "name": "KYARAN",
+                "display_label": "17-06-01-014 — KYARAN",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-01-015",
+                "name": "DOGON JEJI P.S",
+                "display_label": "17-06-01-015 — DOGON JEJI P.S",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 2,
+            "name": "Chamo",
+            "code": "17-06-02",
+            "declared_pu_count": 20,
+            "polling_units": [
+              {
+                "code": "17-06-02-001",
+                "name": "ABANDERI PRI. SCH.",
+                "display_label": "17-06-02-001 — ABANDERI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-002",
+                "name": "BIRNIN GIJA",
+                "display_label": "17-06-02-002 — BIRNIN GIJA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-003",
+                "name": "CHAICHAI PRI. SCH.",
+                "display_label": "17-06-02-003 — CHAICHAI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-004",
+                "name": "CHAMO GARI PRI. SCH. I",
+                "display_label": "17-06-02-004 — CHAMO GARI PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-005",
+                "name": "CHAMO GARI PRI. SCH. II",
+                "display_label": "17-06-02-005 — CHAMO GARI PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-006",
+                "name": "CHAMO KOFAR YAMMA PRI. SCH.",
+                "display_label": "17-06-02-006 — CHAMO KOFAR YAMMA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-007",
+                "name": "CHAMO SABON GARI I",
+                "display_label": "17-06-02-007 — CHAMO SABON GARI I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-008",
+                "name": "CHAMO SABON GARI II",
+                "display_label": "17-06-02-008 — CHAMO SABON GARI II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-009",
+                "name": "DAN MARAYA",
+                "display_label": "17-06-02-009 — DAN MARAYA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-010",
+                "name": "DIGAWA",
+                "display_label": "17-06-02-010 — DIGAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-011",
+                "name": "DUNGULMI",
+                "display_label": "17-06-02-011 — DUNGULMI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-012",
+                "name": "GABARI",
+                "display_label": "17-06-02-012 — GABARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-013",
+                "name": "GIDAN GANJI",
+                "display_label": "17-06-02-013 — GIDAN GANJI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-014",
+                "name": "ISARI",
+                "display_label": "17-06-02-014 — ISARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-015",
+                "name": "KIRILLA",
+                "display_label": "17-06-02-015 — KIRILLA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-016",
+                "name": "KWADAGE",
+                "display_label": "17-06-02-016 — KWADAGE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-017",
+                "name": "CHAMO K/YAMMA",
+                "display_label": "17-06-02-017 — CHAMO K/YAMMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-018",
+                "name": "CHAICHAI",
+                "display_label": "17-06-02-018 — CHAICHAI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-019",
+                "name": "JSS ISARI",
+                "display_label": "17-06-02-019 — JSS ISARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-02-020",
+                "name": "PHC CHAMO",
+                "display_label": "17-06-02-020 — PHC CHAMO",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 3,
+            "name": "Dundubus",
+            "code": "17-06-03",
+            "declared_pu_count": 14,
+            "polling_units": [
+              {
+                "code": "17-06-03-001",
+                "name": "ALANJERI PRI.",
+                "display_label": "17-06-03-001 — ALANJERI PRI.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-002",
+                "name": "BEN-BEN",
+                "display_label": "17-06-03-002 — BEN-BEN",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-003",
+                "name": "BUJU CIKIN GARI PRI. SCH. I",
+                "display_label": "17-06-03-003 — BUJU CIKIN GARI PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-004",
+                "name": "BUJU CIKIN GARI PRI. SCH. II",
+                "display_label": "17-06-03-004 — BUJU CIKIN GARI PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-005",
+                "name": "DUNDUBUS PRI. SCH.",
+                "display_label": "17-06-03-005 — DUNDUBUS PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-006",
+                "name": "KACHA PRI. SCH.",
+                "display_label": "17-06-03-006 — KACHA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-007",
+                "name": "KARFAWA I",
+                "display_label": "17-06-03-007 — KARFAWA I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-008",
+                "name": "KARFAWA II",
+                "display_label": "17-06-03-008 — KARFAWA II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-009",
+                "name": "MAIBAREWA",
+                "display_label": "17-06-03-009 — MAIBAREWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-010",
+                "name": "MAIKISHIRWA",
+                "display_label": "17-06-03-010 — MAIKISHIRWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-011",
+                "name": "ZANGON BUJI I",
+                "display_label": "17-06-03-011 — ZANGON BUJI I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-012",
+                "name": "ZANGON BUJI II",
+                "display_label": "17-06-03-012 — ZANGON BUJI II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-013",
+                "name": "DUNDUBUS GSSS",
+                "display_label": "17-06-03-013 — DUNDUBUS GSSS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-03-014",
+                "name": "PHC DUNDUBUS",
+                "display_label": "17-06-03-014 — PHC DUNDUBUS",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 4,
+            "name": "Duru",
+            "code": "17-06-04",
+            "declared_pu_count": 26,
+            "polling_units": [
+              {
+                "code": "17-06-04-001",
+                "name": "DARAU PRI. SCH.",
+                "display_label": "17-06-04-001 — DARAU PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-002",
+                "name": "DARAU N. MUSA",
+                "display_label": "17-06-04-002 — DARAU N. MUSA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-003",
+                "name": "DUHUWA",
+                "display_label": "17-06-04-003 — DUHUWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-004",
+                "name": "DURU PRY SCH",
+                "display_label": "17-06-04-004 — DURU PRY SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-005",
+                "name": "GIDAN DUGUS",
+                "display_label": "17-06-04-005 — GIDAN DUGUS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-006",
+                "name": "GORIN",
+                "display_label": "17-06-04-006 — GORIN",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-007",
+                "name": "HAMADAWA",
+                "display_label": "17-06-04-007 — HAMADAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-008",
+                "name": "JAMAAR GIDE",
+                "display_label": "17-06-04-008 — JAMAAR GIDE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-009",
+                "name": "KIRORO",
+                "display_label": "17-06-04-009 — KIRORO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-010",
+                "name": "KUNDIN BARE-BARI",
+                "display_label": "17-06-04-010 — KUNDIN BARE-BARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-011",
+                "name": "KULLUN KOTA",
+                "display_label": "17-06-04-011 — KULLUN KOTA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-012",
+                "name": "SAMANI PRI SCH",
+                "display_label": "17-06-04-012 — SAMANI PRI SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-013",
+                "name": "DUHUWAJO/DAHORA",
+                "display_label": "17-06-04-013 — DUHUWAJO/DAHORA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-014",
+                "name": "TUNGARE PRI.",
+                "display_label": "17-06-04-014 — TUNGARE PRI.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-015",
+                "name": "TSATSTSUGON",
+                "display_label": "17-06-04-015 — TSATSTSUGON",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-016",
+                "name": "WANGARA PRI. SCH. I",
+                "display_label": "17-06-04-016 — WANGARA PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-017",
+                "name": "WANGARA PRI. SCH. II",
+                "display_label": "17-06-04-017 — WANGARA PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-018",
+                "name": "KATURJE PRI. SCH.",
+                "display_label": "17-06-04-018 — KATURJE PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-019",
+                "name": "YANJAJIN KANAWA",
+                "display_label": "17-06-04-019 — YANJAJIN KANAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-020",
+                "name": "Unlisted in retrieved source — verify via INEC portal",
+                "display_label": "17-06-04-020 — Unlisted in retrieved source — verify via INEC portal",
+                "verification_status": "unverified_placeholder"
+              },
+              {
+                "code": "17-06-04-021",
+                "name": "Unlisted in retrieved source — verify via INEC portal",
+                "display_label": "17-06-04-021 — Unlisted in retrieved source — verify via INEC portal",
+                "verification_status": "unverified_placeholder"
+              },
+              {
+                "code": "17-06-04-022",
+                "name": "Unlisted in retrieved source — verify via INEC portal",
+                "display_label": "17-06-04-022 — Unlisted in retrieved source — verify via INEC portal",
+                "verification_status": "unverified_placeholder"
+              },
+              {
+                "code": "17-06-04-023",
+                "name": "ZANGO FADO PRI. SCH. II",
+                "display_label": "17-06-04-023 — ZANGO FADO PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-024",
+                "name": "ARIRI",
+                "display_label": "17-06-04-024 — ARIRI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-025",
+                "name": "DUTSEN DURU",
+                "display_label": "17-06-04-025 — DUTSEN DURU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-04-026",
+                "name": "DURU DISPENSARY",
+                "display_label": "17-06-04-026 — DURU DISPENSARY",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 5,
+            "name": "Jigawar Tsada",
+            "code": "17-06-05",
+            "declared_pu_count": 23,
+            "polling_units": [
+              {
+                "code": "17-06-05-001",
+                "name": "DAN TAWUYA PRI. SCH.",
+                "display_label": "17-06-05-001 — DAN TAWUYA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-002",
+                "name": "DUTSAWA",
+                "display_label": "17-06-05-002 — DUTSAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-003",
+                "name": "GALADIMAWA",
+                "display_label": "17-06-05-003 — GALADIMAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-004",
+                "name": "GANDU",
+                "display_label": "17-06-05-004 — GANDU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-005",
+                "name": "JAUDI GARI PRI. SCH. I",
+                "display_label": "17-06-05-005 — JAUDI GARI PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-006",
+                "name": "JAUDI GARI PRI. SCH. II",
+                "display_label": "17-06-05-006 — JAUDI GARI PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-007",
+                "name": "JIGA WAR BARDE",
+                "display_label": "17-06-05-007 — JIGA WAR BARDE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-008",
+                "name": "JIGA WAR BARDE LARA BAWA PRI. SCH.",
+                "display_label": "17-06-05-008 — JIGA WAR BARDE LARA BAWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-009",
+                "name": "JIGA WAR TSADA PRI. SCH. I",
+                "display_label": "17-06-05-009 — JIGA WAR TSADA PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-010",
+                "name": "JIGA WAR TSADA PRI. SCH. II",
+                "display_label": "17-06-05-010 — JIGA WAR TSADA PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-011",
+                "name": "MANGANDA",
+                "display_label": "17-06-05-011 — MANGANDA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-012",
+                "name": "TAKUR SITE I",
+                "display_label": "17-06-05-012 — TAKUR SITE I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-013",
+                "name": "TAKUR SITE II",
+                "display_label": "17-06-05-013 — TAKUR SITE II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-014",
+                "name": "PHC JAUDI",
+                "display_label": "17-06-05-014 — PHC JAUDI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-015",
+                "name": "KATIRJE OPEN SPACE",
+                "display_label": "17-06-05-015 — KATIRJE OPEN SPACE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-016",
+                "name": "GJSS JIGAWAR TSADA",
+                "display_label": "17-06-05-016 — GJSS JIGAWAR TSADA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-017",
+                "name": "DASINA PS",
+                "display_label": "17-06-05-017 — DASINA PS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-018",
+                "name": "J/TSADA ISLAMIYYA P.S",
+                "display_label": "17-06-05-018 — J/TSADA ISLAMIYYA P.S",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-019",
+                "name": "NTI TAKUR SITE",
+                "display_label": "17-06-05-019 — NTI TAKUR SITE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-020",
+                "name": "GCSS TAKUR",
+                "display_label": "17-06-05-020 — GCSS TAKUR",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-021",
+                "name": "NPI TAKUR ADU'A",
+                "display_label": "17-06-05-021 — NPI TAKUR ADU'A",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-022",
+                "name": "TAKUR SITE DISPENSARY",
+                "display_label": "17-06-05-022 — TAKUR SITE DISPENSARY",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-05-023",
+                "name": "TAKUR SITE VIEWING CENTRE",
+                "display_label": "17-06-05-023 — TAKUR SITE VIEWING CENTRE",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 6,
+            "name": "Kachi",
+            "code": "17-06-06",
+            "declared_pu_count": 43,
+            "polling_units": [
+              {
+                "code": "17-06-06-001",
+                "name": "BURTILAN",
+                "display_label": "17-06-06-001 — BURTILAN",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-002",
+                "name": "FAGOJI PRI. SCH. I",
+                "display_label": "17-06-06-002 — FAGOJI PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-003",
+                "name": "FAGOJI PRI. SCH. II",
+                "display_label": "17-06-06-003 — FAGOJI PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-004",
+                "name": "GURUNGU JAMA'A",
+                "display_label": "17-06-06-004 — GURUNGU JAMA'A",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-005",
+                "name": "KACHI PRIMARY SCHOOL",
+                "display_label": "17-06-06-005 — KACHI PRIMARY SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-006",
+                "name": "KASARAU PRI. SCH. I",
+                "display_label": "17-06-06-006 — KASARAU PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-007",
+                "name": "KASARAU PRI. SCH. II",
+                "display_label": "17-06-06-007 — KASARAU PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-008",
+                "name": "KASARAU PRI. SCH. III",
+                "display_label": "17-06-06-008 — KASARAU PRI. SCH. III",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-009",
+                "name": "KASARAU PRI. SCH. IV",
+                "display_label": "17-06-06-009 — KASARAU PRI. SCH. IV",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-010",
+                "name": "KASARAU PRI. SCH. V",
+                "display_label": "17-06-06-010 — KASARAU PRI. SCH. V",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-011",
+                "name": "ZAI GADADIN PRI. SCH. I",
+                "display_label": "17-06-06-011 — ZAI GADADIN PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-012",
+                "name": "ZAI GADADIN PRI. SCH. II",
+                "display_label": "17-06-06-012 — ZAI GADADIN PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-013",
+                "name": "SABON GARIN BOKOTO",
+                "display_label": "17-06-06-013 — SABON GARIN BOKOTO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-014",
+                "name": "GADADIN",
+                "display_label": "17-06-06-014 — GADADIN",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-015",
+                "name": "BURTILAN WATER BOARD / KACHI",
+                "display_label": "17-06-06-015 — BURTILAN WATER BOARD / KACHI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-016",
+                "name": "FAGOJI PRI SCH III",
+                "display_label": "17-06-06-016 — FAGOJI PRI SCH III",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-017",
+                "name": "SKILL ACQUISITION CENTRE FAGOJI",
+                "display_label": "17-06-06-017 — SKILL ACQUISITION CENTRE FAGOJI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-018",
+                "name": "UNGUWAR SARKIN ASKA",
+                "display_label": "17-06-06-018 — UNGUWAR SARKIN ASKA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-019",
+                "name": "3STAR QUARTERS ISLAMIYA PRI SCH",
+                "display_label": "17-06-06-019 — 3STAR QUARTERS ISLAMIYA PRI SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-020",
+                "name": "GANDUN SARKI MAJA ISLAMIYA PRI SCH",
+                "display_label": "17-06-06-020 — GANDUN SARKI MAJA ISLAMIYA PRI SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-021",
+                "name": "SABUWAR KASUWA/DANGAN TSAURE",
+                "display_label": "17-06-06-021 — SABUWAR KASUWA/DANGAN TSAURE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-022",
+                "name": "G9 GREEN HOUSE JIGAWA STATE",
+                "display_label": "17-06-06-022 — G9 GREEN HOUSE JIGAWA STATE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-023",
+                "name": "GOVT JUNIOR SEC SCH KACHI",
+                "display_label": "17-06-06-023 — GOVT JUNIOR SEC SCH KACHI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-024",
+                "name": "PHC KACHI",
+                "display_label": "17-06-06-024 — PHC KACHI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-025",
+                "name": "JIGAWA EDU RESOURCE DEPT",
+                "display_label": "17-06-06-025 — JIGAWA EDU RESOURCE DEPT",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-026",
+                "name": "GJASS BAURE",
+                "display_label": "17-06-06-026 — GJASS BAURE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-027",
+                "name": "LOCAL GOVT SERVICE COMMISSION",
+                "display_label": "17-06-06-027 — LOCAL GOVT SERVICE COMMISSION",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-028",
+                "name": "MANDAWARI/FAGOJI ISLAMIYA PRI SCH",
+                "display_label": "17-06-06-028 — MANDAWARI/FAGOJI ISLAMIYA PRI SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-029",
+                "name": "SABUWAR MARANJUWA ISLAMIYA PRI SCH",
+                "display_label": "17-06-06-029 — SABUWAR MARANJUWA ISLAMIYA PRI SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-030",
+                "name": "BEHIND ABATTOIR",
+                "display_label": "17-06-06-030 — BEHIND ABATTOIR",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-031",
+                "name": "JIGAWA SCHOLARSHIP BOARD",
+                "display_label": "17-06-06-031 — JIGAWA SCHOLARSHIP BOARD",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-032",
+                "name": "JIGAWA STATE LIBRARY",
+                "display_label": "17-06-06-032 — JIGAWA STATE LIBRARY",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-033",
+                "name": "DUTSE CAPITAL SEC SCH",
+                "display_label": "17-06-06-033 — DUTSE CAPITAL SEC SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-034",
+                "name": "DUTSE ICT CENTRE LOCOST",
+                "display_label": "17-06-06-034 — DUTSE ICT CENTRE LOCOST",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-035",
+                "name": "DR NUHU MOHD SANUSI SENIOR SEC SCH",
+                "display_label": "17-06-06-035 — DR NUHU MOHD SANUSI SENIOR SEC SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-036",
+                "name": "GOVT SENIOR SEC SCH ZAI",
+                "display_label": "17-06-06-036 — GOVT SENIOR SEC SCH ZAI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-037",
+                "name": "ZAI CIKIN GARI ISLAMIYA PRI SCH",
+                "display_label": "17-06-06-037 — ZAI CIKIN GARI ISLAMIYA PRI SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-038",
+                "name": "ZAI JUNIOR SEC SCH",
+                "display_label": "17-06-06-038 — ZAI JUNIOR SEC SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-039",
+                "name": "ZAI BAKIN TITI ISLAMIYA PRI SCH",
+                "display_label": "17-06-06-039 — ZAI BAKIN TITI ISLAMIYA PRI SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-040",
+                "name": "BOKOTO YADI OPEN SPACE",
+                "display_label": "17-06-06-040 — BOKOTO YADI OPEN SPACE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-041",
+                "name": "BOKOTO WATER BOARD",
+                "display_label": "17-06-06-041 — BOKOTO WATER BOARD",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-042",
+                "name": "JIGAWAR SARKI PRI SCH",
+                "display_label": "17-06-06-042 — JIGAWAR SARKI PRI SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-06-043",
+                "name": "GALADIMAWA ISLAMIYA PRI SCH",
+                "display_label": "17-06-06-043 — GALADIMAWA ISLAMIYA PRI SCH",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 7,
+            "name": "Karnaya",
+            "code": "17-06-07",
+            "declared_pu_count": 20,
+            "polling_units": [
+              {
+                "code": "17-06-07-001",
+                "name": "BAKIN RUWA PRI. SCH.",
+                "display_label": "17-06-07-001 — BAKIN RUWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-002",
+                "name": "BARANGU PRI. SCH.",
+                "display_label": "17-06-07-002 — BARANGU PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-003",
+                "name": "FANISAU",
+                "display_label": "17-06-07-003 — FANISAU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-004",
+                "name": "GYABIYA/TAHU",
+                "display_label": "17-06-07-004 — GYABIYA/TAHU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-005",
+                "name": "IJE",
+                "display_label": "17-06-07-005 — IJE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-006",
+                "name": "IRWA/ALEMI",
+                "display_label": "17-06-07-006 — IRWA/ALEMI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-007",
+                "name": "J/HABUBA/RUNBAWA",
+                "display_label": "17-06-07-007 — J/HABUBA/RUNBAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-008",
+                "name": "JIGAWAR KARO",
+                "display_label": "17-06-07-008 — JIGAWAR KARO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-009",
+                "name": "KADUSAWA PRIMARY SCHOOL",
+                "display_label": "17-06-07-009 — KADUSAWA PRIMARY SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-010",
+                "name": "KARNAYA GARI PRI. SCH.",
+                "display_label": "17-06-07-010 — KARNAYA GARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-011",
+                "name": "KISHIN GAWA",
+                "display_label": "17-06-07-011 — KISHIN GAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-012",
+                "name": "KWARIN MAKERA PRI. SCH.",
+                "display_label": "17-06-07-012 — KWARIN MAKERA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-013",
+                "name": "LAFIYAWO",
+                "display_label": "17-06-07-013 — LAFIYAWO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-014",
+                "name": "S/ YALWA",
+                "display_label": "17-06-07-014 — S/ YALWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-015",
+                "name": "WURMA GARI",
+                "display_label": "17-06-07-015 — WURMA GARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-016",
+                "name": "WURMA YAMMA",
+                "display_label": "17-06-07-016 — WURMA YAMMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-017",
+                "name": "YALWA",
+                "display_label": "17-06-07-017 — YALWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-018",
+                "name": "YARBIRI",
+                "display_label": "17-06-07-018 — YARBIRI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-019",
+                "name": "RUMBAWA",
+                "display_label": "17-06-07-019 — RUMBAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-07-020",
+                "name": "DISPENSARY KARNAYA",
+                "display_label": "17-06-07-020 — DISPENSARY KARNAYA",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 8,
+            "name": "Kudai",
+            "code": "17-06-08",
+            "declared_pu_count": 24,
+            "polling_units": [
+              {
+                "code": "17-06-08-001",
+                "name": "BAKIN JEJI",
+                "display_label": "17-06-08-001 — BAKIN JEJI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-002",
+                "name": "DADIN DUNIYA PRI. SCH.",
+                "display_label": "17-06-08-002 — DADIN DUNIYA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-003",
+                "name": "KUDAI GIDAN M SHEHU PRI. SCH. I",
+                "display_label": "17-06-08-003 — KUDAI GIDAN M SHEHU PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-004",
+                "name": "KUDAI GIDAN M SHEHU PRI. SCH. II",
+                "display_label": "17-06-08-004 — KUDAI GIDAN M SHEHU PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-005",
+                "name": "JABEWA PRI. SCH.",
+                "display_label": "17-06-08-005 — JABEWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-006",
+                "name": "KALWA PRI. SCH",
+                "display_label": "17-06-08-006 — KALWA PRI. SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-007",
+                "name": "KUDAI GABAS PRI. SCH. I",
+                "display_label": "17-06-08-007 — KUDAI GABAS PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-008",
+                "name": "KUDAI GABAS PRI. SCH. II",
+                "display_label": "17-06-08-008 — KUDAI GABAS PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-009",
+                "name": "KUDAI YAMMA PRI. SCH. III",
+                "display_label": "17-06-08-009 — KUDAI YAMMA PRI. SCH. III",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-010",
+                "name": "KUDAI ZANGON BARE BARI PRI. SCH.",
+                "display_label": "17-06-08-010 — KUDAI ZANGON BARE BARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-011",
+                "name": "MALAMAWA GARI PRI. SCH.",
+                "display_label": "17-06-08-011 — MALAMAWA GARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-012",
+                "name": "MALAMAWA YAMMA PRI. SCH.",
+                "display_label": "17-06-08-012 — MALAMAWA YAMMA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-013",
+                "name": "RURU GARI PRI. SCH.",
+                "display_label": "17-06-08-013 — RURU GARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-014",
+                "name": "SABULARI",
+                "display_label": "17-06-08-014 — SABULARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-015",
+                "name": "TUDUN WADA",
+                "display_label": "17-06-08-015 — TUDUN WADA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-016",
+                "name": "RURU UN/GALADIMA",
+                "display_label": "17-06-08-016 — RURU UN/GALADIMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-017",
+                "name": "RURU UN/MADAKI",
+                "display_label": "17-06-08-017 — RURU UN/MADAKI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-018",
+                "name": "KUDAI YAMMA",
+                "display_label": "17-06-08-018 — KUDAI YAMMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-019",
+                "name": "YALWA PRI. SCH.",
+                "display_label": "17-06-08-019 — YALWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-020",
+                "name": "KUDAI GIDAN MALAM SHEHU PRI SCH III",
+                "display_label": "17-06-08-020 — KUDAI GIDAN MALAM SHEHU PRI SCH III",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-021",
+                "name": "BARDE RABE GARI",
+                "display_label": "17-06-08-021 — BARDE RABE GARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-022",
+                "name": "UBEC SCH KUDE KOFAR FADA",
+                "display_label": "17-06-08-022 — UBEC SCH KUDE KOFAR FADA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-023",
+                "name": "SABALARI ISILAMIYYA PRI SCH,",
+                "display_label": "17-06-08-023 — SABALARI ISILAMIYYA PRI SCH,",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-08-024",
+                "name": "YALWA DISPENSARY",
+                "display_label": "17-06-08-024 — YALWA DISPENSARY",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 9,
+            "name": "Limawa",
+            "code": "17-06-09",
+            "declared_pu_count": 30,
+            "polling_units": [
+              {
+                "code": "17-06-09-001",
+                "name": "BARANDAU PRI. SCH.",
+                "display_label": "17-06-09-001 — BARANDAU PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-002",
+                "name": "BUKKA/GANDU",
+                "display_label": "17-06-09-002 — BUKKA/GANDU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-003",
+                "name": "GALADANCI PRI. SCH.",
+                "display_label": "17-06-09-003 — GALADANCI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-004",
+                "name": "GALAMAWA PRI. SCH.",
+                "display_label": "17-06-09-004 — GALAMAWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-005",
+                "name": "GARU AREWA PRY SCH I",
+                "display_label": "17-06-09-005 — GARU AREWA PRY SCH I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-006",
+                "name": "GARU AREWA PRI. SCH II",
+                "display_label": "17-06-09-006 — GARU AREWA PRI. SCH II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-007",
+                "name": "GARU KUDU PRI. SCH.",
+                "display_label": "17-06-09-007 — GARU KUDU PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-008",
+                "name": "GONGO",
+                "display_label": "17-06-09-008 — GONGO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-009",
+                "name": "GWAN GWAR",
+                "display_label": "17-06-09-009 — GWAN GWAR",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-010",
+                "name": "GWARI",
+                "display_label": "17-06-09-010 — GWARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-011",
+                "name": "KATANGARE",
+                "display_label": "17-06-09-011 — KATANGARE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-012",
+                "name": "KUKA UKU",
+                "display_label": "17-06-09-012 — KUKA UKU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-013",
+                "name": "LIMAWA PRI. SCH",
+                "display_label": "17-06-09-013 — LIMAWA PRI. SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-014",
+                "name": "LIMAWA BAURE",
+                "display_label": "17-06-09-014 — LIMAWA BAURE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-015",
+                "name": "MA’AI KETERE PRI. SCH.",
+                "display_label": "17-06-09-015 — MA’AI KETERE PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-016",
+                "name": "SABON GARIN JABALAWA",
+                "display_label": "17-06-09-016 — SABON GARIN JABALAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-017",
+                "name": "YINA MAZARE PRI. SCH",
+                "display_label": "17-06-09-017 — YINA MAZARE PRI. SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-018",
+                "name": "SINDI GIDAN KOFA PRI. SCH.",
+                "display_label": "17-06-09-018 — SINDI GIDAN KOFA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-019",
+                "name": "SINDI",
+                "display_label": "17-06-09-019 — SINDI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-020",
+                "name": "GALADANCHI ISILAMIYA PRI SCH,",
+                "display_label": "17-06-09-020 — GALADANCHI ISILAMIYA PRI SCH,",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-021",
+                "name": "DUTSE STADIUM",
+                "display_label": "17-06-09-021 — DUTSE STADIUM",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-022",
+                "name": "GOVT JUNIOR SEC SCH GALAMAWA,",
+                "display_label": "17-06-09-022 — GOVT JUNIOR SEC SCH GALAMAWA,",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-023",
+                "name": "GARU AREWA PRI SCH LL,",
+                "display_label": "17-06-09-023 — GARU AREWA PRI SCH LL,",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-024",
+                "name": "FARIN DUTSE PRI SCH,",
+                "display_label": "17-06-09-024 — FARIN DUTSE PRI SCH,",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-025",
+                "name": "GWARI DURIYA OPEN SPACE",
+                "display_label": "17-06-09-025 — GWARI DURIYA OPEN SPACE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-026",
+                "name": "TSOHUWAR MARANJUWA ISLAMIYYA PRI SCH,",
+                "display_label": "17-06-09-026 — TSOHUWAR MARANJUWA ISLAMIYYA PRI SCH,",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-027",
+                "name": "GOVT JUNIOR SEC SCH LIMAWA,",
+                "display_label": "17-06-09-027 — GOVT JUNIOR SEC SCH LIMAWA,",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-028",
+                "name": "LIMAWA ISILAMIYA PRI SCH,",
+                "display_label": "17-06-09-028 — LIMAWA ISILAMIYA PRI SCH,",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-029",
+                "name": "LIMAWA DISPENSARY",
+                "display_label": "17-06-09-029 — LIMAWA DISPENSARY",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-09-030",
+                "name": "KETARE PRIMARY SCHOOL",
+                "display_label": "17-06-09-030 — KETARE PRIMARY SCHOOL",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 10,
+            "name": "Madobi",
+            "code": "17-06-10",
+            "declared_pu_count": 29,
+            "polling_units": [
+              {
+                "code": "17-06-10-001",
+                "name": "BARANDA PRI. SCH.",
+                "display_label": "17-06-10-001 — BARANDA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-002",
+                "name": "DUBENI",
+                "display_label": "17-06-10-002 — DUBENI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-003",
+                "name": "HAMMAYAYI I",
+                "display_label": "17-06-10-003 — HAMMAYAYI I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-004",
+                "name": "HAMMAYAYI II",
+                "display_label": "17-06-10-004 — HAMMAYAYI II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-005",
+                "name": "JANGARA",
+                "display_label": "17-06-10-005 — JANGARA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-006",
+                "name": "JIGAWAR DOLE",
+                "display_label": "17-06-10-006 — JIGAWAR DOLE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-007",
+                "name": "KARGO",
+                "display_label": "17-06-10-007 — KARGO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-008",
+                "name": "KAFIN JIBA",
+                "display_label": "17-06-10-008 — KAFIN JIBA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-009",
+                "name": "KATANGAR LAFIYA PRI. SCH",
+                "display_label": "17-06-10-009 — KATANGAR LAFIYA PRI. SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-010",
+                "name": "KUHO PRI. SCH",
+                "display_label": "17-06-10-010 — KUHO PRI. SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-011",
+                "name": "KWADIYA",
+                "display_label": "17-06-10-011 — KWADIYA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-012",
+                "name": "KWAIMAWA PRI. SCH.",
+                "display_label": "17-06-10-012 — KWAIMAWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-013",
+                "name": "MADOBI GABAS PRI. SCH.",
+                "display_label": "17-06-10-013 — MADOBI GABAS PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-014",
+                "name": "MADOBI YAMMA PRI. SCH.",
+                "display_label": "17-06-10-014 — MADOBI YAMMA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-015",
+                "name": "SABON GARIN HARA",
+                "display_label": "17-06-10-015 — SABON GARIN HARA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-016",
+                "name": "SHARI FAI",
+                "display_label": "17-06-10-016 — SHARI FAI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-017",
+                "name": "SUMORE PRI. SCH.",
+                "display_label": "17-06-10-017 — SUMORE PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-018",
+                "name": "BARANDA YAMMA",
+                "display_label": "17-06-10-018 — BARANDA YAMMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-019",
+                "name": "KWAIMAWA",
+                "display_label": "17-06-10-019 — KWAIMAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-020",
+                "name": "DILAKE PRI SCHOOL",
+                "display_label": "17-06-10-020 — DILAKE PRI SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-021",
+                "name": "KARGO PRI. SCHOOL",
+                "display_label": "17-06-10-021 — KARGO PRI. SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-022",
+                "name": "KUHO PRI. SCHOOL II",
+                "display_label": "17-06-10-022 — KUHO PRI. SCHOOL II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-023",
+                "name": "INUWA DUTSE PRI. SCHOOL",
+                "display_label": "17-06-10-023 — INUWA DUTSE PRI. SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-024",
+                "name": "MOBILE BASE PRI SCHOOL",
+                "display_label": "17-06-10-024 — MOBILE BASE PRI SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-025",
+                "name": "KWAIMAWA PRI. SCHOOL II",
+                "display_label": "17-06-10-025 — KWAIMAWA PRI. SCHOOL II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-026",
+                "name": "MADOBI GABAS OPEN SPACE",
+                "display_label": "17-06-10-026 — MADOBI GABAS OPEN SPACE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-027",
+                "name": "MADOBI YAMMA SEC. SCHOOL",
+                "display_label": "17-06-10-027 — MADOBI YAMMA SEC. SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-028",
+                "name": "KAWAYE PRI SCH",
+                "display_label": "17-06-10-028 — KAWAYE PRI SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-10-029",
+                "name": "KWAIMAWA CIKIN GARI",
+                "display_label": "17-06-10-029 — KWAIMAWA CIKIN GARI",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 11,
+            "name": "Sakwaya",
+            "code": "17-06-11",
+            "declared_pu_count": 23,
+            "polling_units": [
+              {
+                "code": "17-06-11-001",
+                "name": "BASHURI",
+                "display_label": "17-06-11-001 — BASHURI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-002",
+                "name": "BISKIN",
+                "display_label": "17-06-11-002 — BISKIN",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-003",
+                "name": "GADARAWA",
+                "display_label": "17-06-11-003 — GADARAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-004",
+                "name": "GANDU PRI. SCH",
+                "display_label": "17-06-11-004 — GANDU PRI. SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-005",
+                "name": "GAWO",
+                "display_label": "17-06-11-005 — GAWO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-006",
+                "name": "JIDAWA GARI PRI. SCH. I",
+                "display_label": "17-06-11-006 — JIDAWA GARI PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-007",
+                "name": "JIDAWA GARI PRI. SCH. II",
+                "display_label": "17-06-11-007 — JIDAWA GARI PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-008",
+                "name": "KARAWA",
+                "display_label": "17-06-11-008 — KARAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-009",
+                "name": "LARABAWA",
+                "display_label": "17-06-11-009 — LARABAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-010",
+                "name": "NASO",
+                "display_label": "17-06-11-010 — NASO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-011",
+                "name": "RIMI",
+                "display_label": "17-06-11-011 — RIMI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-012",
+                "name": "ROTUMO",
+                "display_label": "17-06-11-012 — ROTUMO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-013",
+                "name": "SABON GARI",
+                "display_label": "17-06-11-013 — SABON GARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-014",
+                "name": "SAKWAYA GARI PRI. SCH",
+                "display_label": "17-06-11-014 — SAKWAYA GARI PRI. SCH",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-015",
+                "name": "SAKWAYAYAL",
+                "display_label": "17-06-11-015 — SAKWAYAYAL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-016",
+                "name": "SARARAI PRI. SCH.",
+                "display_label": "17-06-11-016 — SARARAI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-017",
+                "name": "SAYA-SAYA PRI. SCH.",
+                "display_label": "17-06-11-017 — SAYA-SAYA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-018",
+                "name": "TISA PRI. SCH.",
+                "display_label": "17-06-11-018 — TISA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-019",
+                "name": "WARWADE AREWA PRI. SCH.",
+                "display_label": "17-06-11-019 — WARWADE AREWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-020",
+                "name": "WARWADE KUDU PRI. SCH.",
+                "display_label": "17-06-11-020 — WARWADE KUDU PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-021",
+                "name": "ZOBIYA PRI. SCH.",
+                "display_label": "17-06-11-021 — ZOBIYA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-022",
+                "name": "GAWO",
+                "display_label": "17-06-11-022 — GAWO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-06-11-023",
+                "name": "GADARAWA PRI. SCH.",
+                "display_label": "17-06-11-023 — GADARAWA PRI. SCH.",
+                "verification_status": "verified"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "code": "17-19",
+        "name": "Kiyawa",
+        "source_file": "Kiyawa LGA Polling Units Directory - Jigawa State.docx",
+        "source_sha256": "e3a545da767273206f25a2c417e2d3bd028cbf0923e5782dd505e61280ac7688",
+        "ward_count": 11,
+        "pu_count": 188,
+        "verified_pu_count": 188,
+        "placeholder_pu_count": 0,
+        "wards": [
+          {
+            "ordinal": 1,
+            "name": "Abalago",
+            "code": "17-19-01",
+            "declared_pu_count": 14,
+            "polling_units": [
+              {
+                "code": "17-19-01-001",
+                "name": "ABALAGO CIKIN GARI PRI. SCH.",
+                "display_label": "17-19-01-001 — ABALAGO CIKIN GARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-002",
+                "name": "DISPENSARY/UNGUWAR BARDE",
+                "display_label": "17-19-01-002 — DISPENSARY/UNGUWAR BARDE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-003",
+                "name": "GIDAN ADUWA",
+                "display_label": "17-19-01-003 — GIDAN ADUWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-004",
+                "name": "BAREBARI",
+                "display_label": "17-19-01-004 — BAREBARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-005",
+                "name": "DEBI/YALWA",
+                "display_label": "17-19-01-005 — DEBI/YALWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-006",
+                "name": "FIYA CIKIN GARI PRI. SCH.",
+                "display_label": "17-19-01-006 — FIYA CIKIN GARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-007",
+                "name": "KADIRAWA GABAS/YAMMA PRI. SCH.",
+                "display_label": "17-19-01-007 — KADIRAWA GABAS/YAMMA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-008",
+                "name": "KALKUTAN KUDU",
+                "display_label": "17-19-01-008 — KALKUTAN KUDU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-009",
+                "name": "GIDAN MAI SAJE/DUBENI",
+                "display_label": "17-19-01-009 — GIDAN MAI SAJE/DUBENI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-010",
+                "name": "MARKIBA/BAKATA",
+                "display_label": "17-19-01-010 — MARKIBA/BAKATA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-011",
+                "name": "SHATARI PRI. SCH.",
+                "display_label": "17-19-01-011 — SHATARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-012",
+                "name": "SABUWAR KWARA PRI. SCH.",
+                "display_label": "17-19-01-012 — SABUWAR KWARA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-013",
+                "name": "DISPENSARY U/BARDE II",
+                "display_label": "17-19-01-013 — DISPENSARY U/BARDE II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-01-014",
+                "name": "BAKATA PRI. SCH.",
+                "display_label": "17-19-01-014 — BAKATA PRI. SCH.",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 2,
+            "name": "Andaza",
+            "code": "17-19-02",
+            "declared_pu_count": 16,
+            "polling_units": [
+              {
+                "code": "17-19-02-001",
+                "name": "ANDAZA CIKIN GARI PRI. SCH. I",
+                "display_label": "17-19-02-001 — ANDAZA CIKIN GARI PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-002",
+                "name": "ANDAZA CIKIN GARI PRI. SCH. II",
+                "display_label": "17-19-02-002 — ANDAZA CIKIN GARI PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-003",
+                "name": "DUHUWA WAJE/GANDUJE PRI. SCH.",
+                "display_label": "17-19-02-003 — DUHUWA WAJE/GANDUJE PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-004",
+                "name": "GIDAN TAURA/BARKA",
+                "display_label": "17-19-02-004 — GIDAN TAURA/BARKA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-005",
+                "name": "KABOBI/BOKO",
+                "display_label": "17-19-02-005 — KABOBI/BOKO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-006",
+                "name": "LANCHERI/TSOTSAWA/YELDEWA",
+                "display_label": "17-19-02-006 — LANCHERI/TSOTSAWA/YELDEWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-007",
+                "name": "MABARA GABAS PRI. SCH.",
+                "display_label": "17-19-02-007 — MABARA GABAS PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-008",
+                "name": "YOLAL PRI. SCH.",
+                "display_label": "17-19-02-008 — YOLAL PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-009",
+                "name": "ZURARA/RABA",
+                "display_label": "17-19-02-009 — ZURARA/RABA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-010",
+                "name": "ANDAZA CIKIN GARI YAMMA",
+                "display_label": "17-19-02-010 — ANDAZA CIKIN GARI YAMMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-011",
+                "name": "ANDAZA NEW PRI. SCHOOL",
+                "display_label": "17-19-02-011 — ANDAZA NEW PRI. SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-012",
+                "name": "GDSS ANDAZA",
+                "display_label": "17-19-02-012 — GDSS ANDAZA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-013",
+                "name": "DUHUWA DISPENSARY",
+                "display_label": "17-19-02-013 — DUHUWA DISPENSARY",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-014",
+                "name": "GIDAN TAURA OPEN SPACE",
+                "display_label": "17-19-02-014 — GIDAN TAURA OPEN SPACE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-015",
+                "name": "ANDAZA ISLAMIYYA YAMMA",
+                "display_label": "17-19-02-015 — ANDAZA ISLAMIYYA YAMMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-02-016",
+                "name": "ANDAZA DISPENSARY",
+                "display_label": "17-19-02-016 — ANDAZA DISPENSARY",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 3,
+            "name": "Faki / Fake",
+            "code": "17-19-03",
+            "declared_pu_count": 22,
+            "polling_units": [
+              {
+                "code": "17-19-03-001",
+                "name": "ADAMBARA PRI. SCH.",
+                "display_label": "17-19-03-001 — ADAMBARA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-002",
+                "name": "AKAR CIKIN GARI",
+                "display_label": "17-19-03-002 — AKAR CIKIN GARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-003",
+                "name": "BAURE/GIDAN TURAKI",
+                "display_label": "17-19-03-003 — BAURE/GIDAN TURAKI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-004",
+                "name": "DANGOLI GABAS",
+                "display_label": "17-19-03-004 — DANGOLI GABAS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-005",
+                "name": "DANGOLI YAMMA PRI. SCH.",
+                "display_label": "17-19-03-005 — DANGOLI YAMMA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-006",
+                "name": "FAKE CIKIN GARI GABAS",
+                "display_label": "17-19-03-006 — FAKE CIKIN GARI GABAS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-007",
+                "name": "FAKI YAMMA/J.KYAWA",
+                "display_label": "17-19-03-007 — FAKI YAMMA/J.KYAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-008",
+                "name": "GIDAN ADEDE",
+                "display_label": "17-19-03-008 — GIDAN ADEDE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-009",
+                "name": "GIDAN BAYE PRI. SCH.",
+                "display_label": "17-19-03-009 — GIDAN BAYE PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-010",
+                "name": "JANGWARA PRI. SCH.",
+                "display_label": "17-19-03-010 — JANGWARA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-011",
+                "name": "JIBANIN/RABA",
+                "display_label": "17-19-03-011 — JIBANIN/RABA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-012",
+                "name": "JIGAWAR KAWARI",
+                "display_label": "17-19-03-012 — JIGAWAR KAWARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-013",
+                "name": "MASAYA/CHIWANA",
+                "display_label": "17-19-03-013 — MASAYA/CHIWANA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-014",
+                "name": "GIDAN KICHINA",
+                "display_label": "17-19-03-014 — GIDAN KICHINA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-015",
+                "name": "AKAR CIKIN GARI PRI. SCH. II",
+                "display_label": "17-19-03-015 — AKAR CIKIN GARI PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-016",
+                "name": "DANGOLI YAMMA PRI. SCHOOL II",
+                "display_label": "17-19-03-016 — DANGOLI YAMMA PRI. SCHOOL II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-017",
+                "name": "FAKE DISPENSARY",
+                "display_label": "17-19-03-017 — FAKE DISPENSARY",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-018",
+                "name": "FAKE ISLAMIYYA SCH.",
+                "display_label": "17-19-03-018 — FAKE ISLAMIYYA SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-019",
+                "name": "JIGAWAR KYAWA PRI. SCHOOL",
+                "display_label": "17-19-03-019 — JIGAWAR KYAWA PRI. SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-020",
+                "name": "GIDAN BAYE PRI. SCHOOL II",
+                "display_label": "17-19-03-020 — GIDAN BAYE PRI. SCHOOL II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-021",
+                "name": "KAWARI PRI. SCH.",
+                "display_label": "17-19-03-021 — KAWARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-03-022",
+                "name": "MASAYA DISPENSARY",
+                "display_label": "17-19-03-022 — MASAYA DISPENSARY",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 4,
+            "name": "Garko",
+            "code": "17-19-04",
+            "declared_pu_count": 9,
+            "polling_units": [
+              {
+                "code": "17-19-04-001",
+                "name": "GARKO CIKIN GARI PRI. SCH. I",
+                "display_label": "17-19-04-001 — GARKO CIKIN GARI PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-04-002",
+                "name": "GARKO CIKIN GARI PRI. SCH. II",
+                "display_label": "17-19-04-002 — GARKO CIKIN GARI PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-04-003",
+                "name": "HADDORI PRI. SCH.",
+                "display_label": "17-19-04-003 — HADDORI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-04-004",
+                "name": "KULTURU/SHIKIMAWA",
+                "display_label": "17-19-04-004 — KULTURU/SHIKIMAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-04-005",
+                "name": "GIDAN MAI UNGUWAR/MAJAWA",
+                "display_label": "17-19-04-005 — GIDAN MAI UNGUWAR/MAJAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-04-006",
+                "name": "MAZAZZAGA PRI. SCH.",
+                "display_label": "17-19-04-006 — MAZAZZAGA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-04-007",
+                "name": "YAN AUTA/KAIGAMA PRI. SCH.",
+                "display_label": "17-19-04-007 — YAN AUTA/KAIGAMA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-04-008",
+                "name": "GARKO JSS",
+                "display_label": "17-19-04-008 — GARKO JSS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-04-009",
+                "name": "MAZAZZAGA DISPENSARY",
+                "display_label": "17-19-04-009 — MAZAZZAGA DISPENSARY",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 5,
+            "name": "Guruduba",
+            "code": "17-19-05",
+            "declared_pu_count": 23,
+            "polling_units": [
+              {
+                "code": "17-19-05-001",
+                "name": "AJAWA PRI. SCH.",
+                "display_label": "17-19-05-001 — AJAWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-002",
+                "name": "DILAKE PRI. SCH.",
+                "display_label": "17-19-05-002 — DILAKE PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-003",
+                "name": "GIDAN SAUYI",
+                "display_label": "17-19-05-003 — GIDAN SAUYI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-004",
+                "name": "GURDUBA BAKWAIRE",
+                "display_label": "17-19-05-004 — GURDUBA BAKWAIRE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-005",
+                "name": "GURDUBA",
+                "display_label": "17-19-05-005 — GURDUBA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-006",
+                "name": "GURUM BAYAN GARI PRI. SCH.",
+                "display_label": "17-19-05-006 — GURUM BAYAN GARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-007",
+                "name": "JIGAWAR MADAKIN ROKO",
+                "display_label": "17-19-05-007 — JIGAWAR MADAKIN ROKO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-008",
+                "name": "GIDAN JEJI",
+                "display_label": "17-19-05-008 — GIDAN JEJI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-009",
+                "name": "KAGADAMA CIKIN GARI",
+                "display_label": "17-19-05-009 — KAGADAMA CIKIN GARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-010",
+                "name": "MARATAYI CIKIN GARI",
+                "display_label": "17-19-05-010 — MARATAYI CIKIN GARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-011",
+                "name": "MAJIYAWA/MASANAWA PRI. SCH.",
+                "display_label": "17-19-05-011 — MAJIYAWA/MASANAWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-012",
+                "name": "SHUWARIN CIKIN GARI GABAS/AREWA PRI. SCH.",
+                "display_label": "17-19-05-012 — SHUWARIN CIKIN GARI GABAS/AREWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-013",
+                "name": "SHUWARIN TSAKIYA/KUD PRI. SCH.",
+                "display_label": "17-19-05-013 — SHUWARIN TSAKIYA/KUD PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-014",
+                "name": "SHUWARIN GABAS/AREWA PRI. SCH.",
+                "display_label": "17-19-05-014 — SHUWARIN GABAS/AREWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-015",
+                "name": "SHUWARIN KOFAR FADA",
+                "display_label": "17-19-05-015 — SHUWARIN KOFAR FADA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-016",
+                "name": "SAIS FATARA",
+                "display_label": "17-19-05-016 — SAIS FATARA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-017",
+                "name": "GURDUBA JSS",
+                "display_label": "17-19-05-017 — GURDUBA JSS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-018",
+                "name": "KORAMA/ GIDAN IHU PRI. SCH.",
+                "display_label": "17-19-05-018 — KORAMA/ GIDAN IHU PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-019",
+                "name": "MASANAWA OPEN SPACE",
+                "display_label": "17-19-05-019 — MASANAWA OPEN SPACE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-020",
+                "name": "SHUWARIN KUDU JSS",
+                "display_label": "17-19-05-020 — SHUWARIN KUDU JSS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-021",
+                "name": "GIDAN TSIKA PRI. SCH.",
+                "display_label": "17-19-05-021 — GIDAN TSIKA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-022",
+                "name": "SHUWARIN SEN. SEC. SCH.",
+                "display_label": "17-19-05-022 — SHUWARIN SEN. SEC. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-05-023",
+                "name": "NASARAWA PRI. SCH.",
+                "display_label": "17-19-05-023 — NASARAWA PRI. SCH.",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 6,
+            "name": "Katanga",
+            "code": "17-19-06",
+            "declared_pu_count": 14,
+            "polling_units": [
+              {
+                "code": "17-19-06-001",
+                "name": "BODI / TUBA",
+                "display_label": "17-19-06-001 — BODI / TUBA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-002",
+                "name": "GARIN DALAMBAI",
+                "display_label": "17-19-06-002 — GARIN DALAMBAI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-003",
+                "name": "DUTSEN SHABO",
+                "display_label": "17-19-06-003 — DUTSEN SHABO",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-004",
+                "name": "JIGAWAR AUDUWA",
+                "display_label": "17-19-06-004 — JIGAWAR AUDUWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-005",
+                "name": "KANADE/KALE/TURFAWA",
+                "display_label": "17-19-06-005 — KANADE/KALE/TURFAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-006",
+                "name": "KASKABUNA",
+                "display_label": "17-19-06-006 — KASKABUNA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-007",
+                "name": "KATANGA KUDU",
+                "display_label": "17-19-06-007 — KATANGA KUDU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-008",
+                "name": "KATSI KAROFI",
+                "display_label": "17-19-06-008 — KATSI KAROFI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-009",
+                "name": "KATANGA YAMMA PRI. SCH.",
+                "display_label": "17-19-06-009 — KATANGA YAMMA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-010",
+                "name": "KUMI CIKIN GARI PRI. SCH.",
+                "display_label": "17-19-06-010 — KUMI CIKIN GARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-011",
+                "name": "LAUTAI PRI. SCH.",
+                "display_label": "17-19-06-011 — LAUTAI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-012",
+                "name": "KAZUBA",
+                "display_label": "17-19-06-012 — KAZUBA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-013",
+                "name": "KATANGA JSS",
+                "display_label": "17-19-06-013 — KATANGA JSS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-06-014",
+                "name": "KATANGA YAMMA PRI. SCH. II",
+                "display_label": "17-19-06-014 — KATANGA YAMMA PRI. SCH. II",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 7,
+            "name": "Katuka",
+            "code": "17-19-07",
+            "declared_pu_count": 17,
+            "polling_units": [
+              {
+                "code": "17-19-07-001",
+                "name": "KOFAR MAI UNGUWAR/ADAMAR",
+                "display_label": "17-19-07-001 — KOFAR MAI UNGUWAR/ADAMAR",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-002",
+                "name": "GIDAN SHARU",
+                "display_label": "17-19-07-002 — GIDAN SHARU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-003",
+                "name": "GIDAN WAKE/DANGALA",
+                "display_label": "17-19-07-003 — GIDAN WAKE/DANGALA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-004",
+                "name": "JAMA'AR ISA PRI. SCH.",
+                "display_label": "17-19-07-004 — JAMA'AR ISA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-005",
+                "name": "KARFAWA/WALAMANDA PRI. SCH.",
+                "display_label": "17-19-07-005 — KARFAWA/WALAMANDA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-006",
+                "name": "KARGO/YOLAL PRI. SCH.",
+                "display_label": "17-19-07-006 — KARGO/YOLAL PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-007",
+                "name": "KATUKA CIKIN GARI/UNGUWAR MADAKI",
+                "display_label": "17-19-07-007 — KATUKA CIKIN GARI/UNGUWAR MADAKI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-008",
+                "name": "KWARA PRI. SCH.",
+                "display_label": "17-19-07-008 — KWARA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-009",
+                "name": "HARBA/MUNNU CIKIN GARI",
+                "display_label": "17-19-07-009 — HARBA/MUNNU CIKIN GARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-010",
+                "name": "NAFARA PRI. SCH.",
+                "display_label": "17-19-07-010 — NAFARA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-011",
+                "name": "KATUKA UNGUWAR MADAKI",
+                "display_label": "17-19-07-011 — KATUKA UNGUWAR MADAKI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-012",
+                "name": "MALAMAWA OPEN SPACE",
+                "display_label": "17-19-07-012 — MALAMAWA OPEN SPACE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-013",
+                "name": "ANYA DISPENSARY",
+                "display_label": "17-19-07-013 — ANYA DISPENSARY",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-014",
+                "name": "WALAMANDA OPEN SPACE",
+                "display_label": "17-19-07-014 — WALAMANDA OPEN SPACE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-015",
+                "name": "KATUKA JSS",
+                "display_label": "17-19-07-015 — KATUKA JSS",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-016",
+                "name": "NASARAWA ISLAMIYYA PRI. SCH.",
+                "display_label": "17-19-07-016 — NASARAWA ISLAMIYYA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-07-017",
+                "name": "GIDAN DACHI/FULANI",
+                "display_label": "17-19-07-017 — GIDAN DACHI/FULANI",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 8,
+            "name": "Kiyawa",
+            "code": "17-19-08",
+            "declared_pu_count": 34,
+            "polling_units": [
+              {
+                "code": "17-19-08-001",
+                "name": "GIDAN DACHI/BAKINKA NAKA",
+                "display_label": "17-19-08-001 — GIDAN DACHI/BAKINKA NAKA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-002",
+                "name": "GWARAJI PRI. SCH.",
+                "display_label": "17-19-08-002 — GWARAJI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-003",
+                "name": "JAMA'AR GABAS/YAMMA I",
+                "display_label": "17-19-08-003 — JAMA'AR GABAS/YAMMA I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-004",
+                "name": "JAMA'AR GABAS/YAMMA II",
+                "display_label": "17-19-08-004 — JAMA'AR GABAS/YAMMA II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-005",
+                "name": "KANOKE/GIDAN KAJI",
+                "display_label": "17-19-08-005 — KANOKE/GIDAN KAJI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-006",
+                "name": "RIMI/PRIMARY SCHOOL",
+                "display_label": "17-19-08-006 — RIMI/PRIMARY SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-007",
+                "name": "SABON GARI KANTI YAMMA PRI. SCH.",
+                "display_label": "17-19-08-007 — SABON GARI KANTI YAMMA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-008",
+                "name": "SABON GARI TSANGAYAWA PRI. SCH.",
+                "display_label": "17-19-08-008 — SABON GARI TSANGAYAWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-009",
+                "name": "TUNANNAN PRI. SCH.",
+                "display_label": "17-19-08-009 — TUNANNAN PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-010",
+                "name": "TSANGAYAWA GABAS/YAMMA PRI. SCH. I",
+                "display_label": "17-19-08-010 — TSANGAYAWA GABAS/YAMMA PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-011",
+                "name": "TSAME GABAS/YAMMA",
+                "display_label": "17-19-08-011 — TSAME GABAS/YAMMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-012",
+                "name": "ZANGO GABAS/YAMMA PRI. SCH. I",
+                "display_label": "17-19-08-012 — ZANGO GABAS/YAMMA PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-013",
+                "name": "ZAKIRAI GABAS/AREWA PRI. SCH. I",
+                "display_label": "17-19-08-013 — ZAKIRAI GABAS/AREWA PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-014",
+                "name": "ZAKIRAI YAMMA PRI. SCH. I",
+                "display_label": "17-19-08-014 — ZAKIRAI YAMMA PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-015",
+                "name": "KOFAR FADA/ZAKIRAI YAMMA",
+                "display_label": "17-19-08-015 — KOFAR FADA/ZAKIRAI YAMMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-016",
+                "name": "TUJE",
+                "display_label": "17-19-08-016 — TUJE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-017",
+                "name": "JAMA'A AREWA",
+                "display_label": "17-19-08-017 — JAMA'A AREWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-018",
+                "name": "MODERN QUR'ANIC P.S",
+                "display_label": "17-19-08-018 — MODERN QUR'ANIC P.S",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-019",
+                "name": "ZAWAYA PRI. SCH.",
+                "display_label": "17-19-08-019 — ZAWAYA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-020",
+                "name": "E.P.I SABON GARI KANTI",
+                "display_label": "17-19-08-020 — E.P.I SABON GARI KANTI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-021",
+                "name": "ANSARU ISLAMIYYA",
+                "display_label": "17-19-08-021 — ANSARU ISLAMIYYA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-022",
+                "name": "S/GARI KANTI YAMMA P.S II",
+                "display_label": "17-19-08-022 — S/GARI KANTI YAMMA P.S II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-023",
+                "name": "GOVT DAY ARABIC SEC. SCH. S/GARI",
+                "display_label": "17-19-08-023 — GOVT DAY ARABIC SEC. SCH. S/GARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-024",
+                "name": "TUNANNAN PRI. SCHOOL II",
+                "display_label": "17-19-08-024 — TUNANNAN PRI. SCHOOL II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-025",
+                "name": "TSANGAYAWA GABAS YAMMA PRI. SCH. II",
+                "display_label": "17-19-08-025 — TSANGAYAWA GABAS YAMMA PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-026",
+                "name": "ZANGO GABAS YAMMA PS II",
+                "display_label": "17-19-08-026 — ZANGO GABAS YAMMA PS II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-027",
+                "name": "ZANGO GABAS YAMMA PS III",
+                "display_label": "17-19-08-027 — ZANGO GABAS YAMMA PS III",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-028",
+                "name": "ZAKIRAI GABAS PS II",
+                "display_label": "17-19-08-028 — ZAKIRAI GABAS PS II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-029",
+                "name": "ZAKIRAI GABAS/AREWA PS III",
+                "display_label": "17-19-08-029 — ZAKIRAI GABAS/AREWA PS III",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-030",
+                "name": "ZAKIRAI GABAS/AREWA PS IV",
+                "display_label": "17-19-08-030 — ZAKIRAI GABAS/AREWA PS IV",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-031",
+                "name": "ZAKIRAI YAMMA PRI. SCH. II",
+                "display_label": "17-19-08-031 — ZAKIRAI YAMMA PRI. SCH. II",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-032",
+                "name": "ZAKIRAI YAMMA PRI. SCH. III",
+                "display_label": "17-19-08-032 — ZAKIRAI YAMMA PRI. SCH. III",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-033",
+                "name": "K/FADA TAHFIZ PRI. SCH. I",
+                "display_label": "17-19-08-033 — K/FADA TAHFIZ PRI. SCH. I",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-08-034",
+                "name": "K/FADA TAHFIZ PRI. SCH. II",
+                "display_label": "17-19-08-034 — K/FADA TAHFIZ PRI. SCH. II",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 9,
+            "name": "Kwanda",
+            "code": "17-19-09",
+            "declared_pu_count": 11,
+            "polling_units": [
+              {
+                "code": "17-19-09-001",
+                "name": "AGAYEN GIDE PRI. SCH.",
+                "display_label": "17-19-09-001 — AGAYEN GIDE PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-002",
+                "name": "DANFUSAN PRI. SCH.",
+                "display_label": "17-19-09-002 — DANFUSAN PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-003",
+                "name": "DANGU/GWADI",
+                "display_label": "17-19-09-003 — DANGU/GWADI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-004",
+                "name": "GAUYO PRI. SCH.",
+                "display_label": "17-19-09-004 — GAUYO PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-005",
+                "name": "KOFAR FADA/JAURO MATTA",
+                "display_label": "17-19-09-005 — KOFAR FADA/JAURO MATTA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-006",
+                "name": "KALAGARI KUDU/YAMMA",
+                "display_label": "17-19-09-006 — KALAGARI KUDU/YAMMA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-007",
+                "name": "KARANGIYAR TUDU",
+                "display_label": "17-19-09-007 — KARANGIYAR TUDU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-008",
+                "name": "KWANDA/ISARI PRI. SCH.",
+                "display_label": "17-19-09-008 — KWANDA/ISARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-009",
+                "name": "LUNKUDE",
+                "display_label": "17-19-09-009 — LUNKUDE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-010",
+                "name": "DANFUSAN DISPENSARY",
+                "display_label": "17-19-09-010 — DANFUSAN DISPENSARY",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-09-011",
+                "name": "KWANDA DISPENSARY",
+                "display_label": "17-19-09-011 — KWANDA DISPENSARY",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 10,
+            "name": "Maje",
+            "code": "17-19-10",
+            "declared_pu_count": 12,
+            "polling_units": [
+              {
+                "code": "17-19-10-001",
+                "name": "ABARAWA PRIMARY SCHOOL",
+                "display_label": "17-19-10-001 — ABARAWA PRIMARY SCHOOL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-002",
+                "name": "GALADIMAWA/KARABE",
+                "display_label": "17-19-10-002 — GALADIMAWA/KARABE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-003",
+                "name": "GIDAN KAYA",
+                "display_label": "17-19-10-003 — GIDAN KAYA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-004",
+                "name": "HADDORI CIKIN GARI PRI. SCH.",
+                "display_label": "17-19-10-004 — HADDORI CIKIN GARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-005",
+                "name": "KACHALLARI/BAGEL",
+                "display_label": "17-19-10-005 — KACHALLARI/BAGEL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-006",
+                "name": "KAGARA PRI. SCH.",
+                "display_label": "17-19-10-006 — KAGARA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-007",
+                "name": "ALA'AR KIMBA",
+                "display_label": "17-19-10-007 — ALA'AR KIMBA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-008",
+                "name": "MAJE CIKIN GARI PRI. SCH.",
+                "display_label": "17-19-10-008 — MAJE CIKIN GARI PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-009",
+                "name": "MIYAWA/DUMBAL",
+                "display_label": "17-19-10-009 — MIYAWA/DUMBAL",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-010",
+                "name": "TURHO YAMMA CIKIN GARI",
+                "display_label": "17-19-10-010 — TURHO YAMMA CIKIN GARI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-011",
+                "name": "TURHO GABAS PRI. SCH.",
+                "display_label": "17-19-10-011 — TURHO GABAS PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-10-012",
+                "name": "ALA'AR KIMBA OPEN SPACE",
+                "display_label": "17-19-10-012 — ALA'AR KIMBA OPEN SPACE",
+                "verification_status": "verified"
+              }
+            ]
+          },
+          {
+            "ordinal": 11,
+            "name": "Tsurma",
+            "code": "17-19-11",
+            "declared_pu_count": 16,
+            "polling_units": [
+              {
+                "code": "17-19-11-001",
+                "name": "ALA'AR KAFAWA",
+                "display_label": "17-19-11-001 — ALA'AR KAFAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-002",
+                "name": "CHIROMAWA PRI. SCH.",
+                "display_label": "17-19-11-002 — CHIROMAWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-003",
+                "name": "DAMAWA PRI. SCH.",
+                "display_label": "17-19-11-003 — DAMAWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-004",
+                "name": "KOFAR FADA/FASHAURI",
+                "display_label": "17-19-11-004 — KOFAR FADA/FASHAURI",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-005",
+                "name": "GIDAN MAI JIMA/SARKIN BAKA",
+                "display_label": "17-19-11-005 — GIDAN MAI JIMA/SARKIN BAKA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-006",
+                "name": "GUMELDE PRI. SCH.",
+                "display_label": "17-19-11-006 — GUMELDE PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-007",
+                "name": "GORUMO/AKUWA PRI. SCH.",
+                "display_label": "17-19-11-007 — GORUMO/AKUWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-008",
+                "name": "KARKASHIN MAI DAWA",
+                "display_label": "17-19-11-008 — KARKASHIN MAI DAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-009",
+                "name": "KWANYOLE/J. DAWA",
+                "display_label": "17-19-11-009 — KWANYOLE/J. DAWA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-010",
+                "name": "MIYAWA/BARNAWA PRI. SCH.",
+                "display_label": "17-19-11-010 — MIYAWA/BARNAWA PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-011",
+                "name": "RIGAR KOFAR/KANKARAWA/K. GARU",
+                "display_label": "17-19-11-011 — RIGAR KOFAR/KANKARAWA/K. GARU",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-012",
+                "name": "SABON GARIN HANNARE",
+                "display_label": "17-19-11-012 — SABON GARIN HANNARE",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-013",
+                "name": "TSURMA WAJE/GIDA ADANA",
+                "display_label": "17-19-11-013 — TSURMA WAJE/GIDA ADANA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-014",
+                "name": "TSURMA GIDA ADANA",
+                "display_label": "17-19-11-014 — TSURMA GIDA ADANA",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-015",
+                "name": "ZAKWARO PRI. SCH.",
+                "display_label": "17-19-11-015 — ZAKWARO PRI. SCH.",
+                "verification_status": "verified"
+              },
+              {
+                "code": "17-19-11-016",
+                "name": "GIDAN ADANA/TAKANEBO OPEN SPACE",
+                "display_label": "17-19-11-016 — GIDAN ADANA/TAKANEBO OPEN SPACE",
+                "verification_status": "verified"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "lga_count": 2,
+    "ward_count": 22,
+    "pu_count": 455,
+    "verified_pu_count": 452,
+    "placeholder_pu_count": 3
+  }
+}

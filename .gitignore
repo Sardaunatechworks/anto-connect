@@ -1,0 +1,29 @@
+# Environment & Secrets (NEVER commit — SRS §10, §15.5)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies & Build Outputs
+/backend/vendor/
+/backend/node_modules/
+/frontend/node_modules/
+/frontend/dist/
+
+# Private & Runtime Storage
+/backend/storage/app/private/*
+!/backend/storage/app/private/.gitkeep
+/backend/storage/logs/*.log
+/backend/storage/framework/cache/data/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/views/*
+/backend/database/*.sqlite
+/backend/database/*.sqlite-*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.deb

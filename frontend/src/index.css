@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  /* Approved UI Color Direction: Blue, Green & Orange (WCAG 2.2 AA+ high contrast) */
+  --brand-blue-900: #092c4c;
+  --brand-blue-800: #0c3b66;
+  --brand-blue-700: #0f4c81;
+  --brand-blue-600: #1565a8;
+  --brand-blue-50: #f0f6fc;
+
+  --brand-green-800: #0f5132;
+  --brand-green-700: #157347;
+  --brand-green-600: #198754;
+  --brand-green-50: #ecfdf3;
+
+  --brand-orange-700: #b84a00;
+  --brand-orange-600: #d95d00;
+  --brand-orange-500: #ea6a0a;
+  --brand-orange-50: #fff7ed;
+
+  --surface-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --border-subtle: #cbd5e1;
+}
+
+/* Accessible visible keyboard focus ring across all interactive elements (NFR-05 WCAG 2.2 AA) */
+*:focus-visible {
+  outline: 2.5px solid var(--brand-orange-600);
+  outline-offset: 2px;
+}
+
+/* Monospace numeric & code clarity for Member IDs and INEC PU codes */
+.font-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-variant-numeric: tabular-nums slashed-zero;
+}

@@ -1,0 +1,342 @@
+openapi: 3.1.0
+info:
+  title: ANTO Connect REST API
+  version: 1.0.0
+  description: >
+    Versioned REST API for the ANTO Grassroots Coordination Network (AGCN)
+    Membership and Administration Portal covering Dutse and Kiyawa LGAs, Jigawa State.
+    Enforces server-side RBAC, organizational scope isolation, separation of duties,
+    and NDPA 2023 privacy safeguards.
+servers:
+  - url: /api/v1
+    description: Version 1 API Base Path
+
+components:
+  securitySchemes:
+    sanctumAuth:
+      type: http
+      scheme: bearer
+      description: Laravel Sanctum session cookie or short-lived API session token.
+
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate invited user account (rate-limited, enumeration-safe)
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Authenticated session or MFA step-up challenge
+        '422':
+          description: Generic invalid credential response
+
+  /auth/mfa/verify:
+    post:
+      summary: Complete privileged MFA step-up verification (FR-04)
+      tags: [Authentication]
+      responses:
+        '200': { description: MFA verified }
+
+  /auth/me:
+    get:
+      summary: Current authenticated user, active grants, and permissions
+      tags: [Authentication]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: User profile and explicit scope grants }
+
+  /auth/logout:
+    post:
+      summary: Revoke current session credential
+      tags: [Authentication]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Logged out }
+
+  /dashboard/summary:
+    get:
+      summary: Scoped operational metrics (separates unique members from position slots — FR-05)
+      tags: [Dashboard & Reports]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Scoped KPI summary }
+
+  /locations:
+    get:
+      summary: Controlled cascading location master hierarchy with SHA-256 provenance (FR-10, FR-20)
+      tags: [Locations]
+      security: [{ sanctumAuth: [] }]
+      parameters:
+        - name: unit_type
+          in: query
+          schema: { type: string, enum: [central, state, lga, ward, pu] }
+        - name: parent_id
+          in: query
+          schema: { type: integer }
+      responses:
+        '200': { description: Scoped location units }
+
+  /members:
+    get:
+      summary: List/search scoped members by Name or Opaque Member ID (FR-14)
+      tags: [Members]
+      security: [{ sanctumAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: Paginated scoped member list (sensitive fields omitted) }
+    post:
+      summary: Register draft or submit member for human review (FR-07, FR-08)
+      tags: [Members]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '201': { description: Member created and routed to review queue if submitted }
+        '403': { description: Target PU outside caller scope }
+        '422': { description: Validation error, NIN gate disabled (OD-03), or unverified PU (OD-07) }
+
+  /members/{member}:
+    get:
+      summary: Scoped member profile and immutable status history (FR-11)
+      tags: [Members]
+      security: [{ sanctumAuth: [] }]
+      parameters:
+        - name: member
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Member details and status history }
+        '403': { description: Cross-scope access blocked and audited }
+    patch:
+      summary: Update member with optimistic concurrency check or authorized status transition
+      tags: [Members]
+      security: [{ sanctumAuth: [] }]
+      parameters:
+        - name: member
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated member }
+
+  /reviews:
+    get:
+      summary: Scoped pending initial reviews and restricted duplicate resolution queue
+      tags: [Reviews]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Pending review items with masked identifiers }
+
+  /reviews/{review}/decision:
+    post:
+      summary: Record human review decision (Submitter != Reviewer enforced — FR-07, FR-08)
+      tags: [Reviews]
+      security: [{ sanctumAuth: [] }]
+      parameters:
+        - name: review
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Review decided }
+        '403': { description: Self-approval or out-of-scope blocked }
+
+  /committees/slots:
+    get:
+      summary: Scoped committee position slots and vacancy counts (OD-01 data-driven)
+      tags: [Committees & Appointments]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Slot capacity summary }
+
+  /appointments:
+    get:
+      summary: Scoped appointments ledger
+      tags: [Committees & Appointments]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Appointments list }
+    post:
+      summary: Propose committee appointment with conflict check (FR-09)
+      tags: [Committees & Appointments]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '201': { description: Proposal recorded }
+
+  /appointments/{appointment}/decision:
+    post:
+      summary: Approve or reject appointment (closes incumbent tenure with history; Submitter != Approver)
+      tags: [Committees & Appointments]
+      security: [{ sanctumAuth: [] }]
+      parameters:
+        - name: appointment
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Appointment decided }
+
+  /cards:
+    get:
+      summary: Scoped CR80 card issue ledger
+      tags: [ID Cards & Verification]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Card list }
+
+  /cards/issue:
+    post:
+      summary: Issue individual CR80 membership ID card to eligible Active member (FR-12)
+      tags: [ID Cards & Verification]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '201': { description: Card and 128-bit+ opaque QR token created }
+
+  /cards/bulk-issue:
+    post:
+      summary: Authorized scoped bulk card generation batch
+      tags: [ID Cards & Verification]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Batch summary }
+
+  /cards/{card}/reissue:
+    post:
+      summary: Replace card, invalidate prior QR token, and retain history
+      tags: [ID Cards & Verification]
+      security: [{ sanctumAuth: [] }]
+      parameters:
+        - name: card
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Replacement card issued }
+
+  /cards/{card}/revoke:
+    post:
+      summary: Immediately revoke card and invalidate verification token
+      tags: [ID Cards & Verification]
+      security: [{ sanctumAuth: [] }]
+      parameters:
+        - name: card
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Card revoked }
+
+  /cards/{card}/pdf:
+    get:
+      summary: Stream print-ready ISO/IEC 7810 ID-1 CR80 dual-sided PDF from private storage
+      tags: [ID Cards & Verification]
+      security: [{ sanctumAuth: [] }]
+      parameters:
+        - name: card
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Application/PDF binary stream
+
+  /verify/{token}:
+    get:
+      summary: Public rate-limited minimal QR verification endpoint (FR-13)
+      tags: [ID Cards & Verification]
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Minimal validity response (zero PII disclosed for invalid/revoked tokens)
+
+  /reports/export-members:
+    post:
+      summary: Permission-gated, purpose-confirmed, scoped CSV export excluding NIN/VIN/DOB/Address (FR-16)
+      tags: [Dashboard & Reports]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Scoped CSV stream }
+
+  /activities:
+    get:
+      summary: Scoped meeting and coordination activity records (FR-17)
+      tags: [Activities]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Activities list }
+    post:
+      summary: Log grassroots coordination meeting without behavioral/opinion profiling
+      tags: [Activities]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '201': { description: Activity recorded }
+
+  /governance/audit-events:
+    get:
+      summary: Search append-only hash-chained security and business audit events (FR-19)
+      tags: [Governance]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Audit events }
+
+  /governance/role-grants:
+    post:
+      summary: Grant explicit user-to-scope role (blocks self-elevation — FR-02)
+      tags: [Governance]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '201': { description: Role grant created }
+
+  /governance/break-glass:
+    post:
+      summary: Dual-person time-bounded emergency break-glass access (FR-03)
+      tags: [Governance]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '201': { description: Break-glass session activated }
+
+  /governance/privacy-requests:
+    get:
+      summary: List NDPA data-subject rights requests (FR-22)
+      tags: [Governance]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Privacy requests }
+    post:
+      summary: Record NDPA data-subject request (locate, correct, export, restrict, erase)
+      tags: [Governance]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '201': { description: Privacy request logged }
+
+  /governance/settings:
+    get:
+      summary: Read sponsor governance settings (OD-01..OD-08)
+      tags: [Governance]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Settings }
+    post:
+      summary: Update sponsor governance settings and recompute dynamic slot capacity
+      tags: [Governance]
+      security: [{ sanctumAuth: [] }]
+      responses:
+        '200': { description: Updated settings }
