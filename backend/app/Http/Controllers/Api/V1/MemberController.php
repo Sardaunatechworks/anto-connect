@@ -34,6 +34,15 @@ class MemberController extends Controller
         if ($request->filled('status')) {
             $query->where('status', (string) $request->query('status'));
         }
+        if ($request->filled('lga_id')) {
+            $query->where('lga_id', (int) $request->query('lga_id'));
+        }
+        if ($request->filled('ward_id')) {
+            $query->where('ward_id', (int) $request->query('ward_id'));
+        }
+        if ($request->filled('pu_id')) {
+            $query->where('pu_id', (int) $request->query('pu_id'));
+        }
 
         // FR-14: Scoped search strictly by Name or Public Member ID (sensitive IDs excluded)
         if ($request->filled('q')) {

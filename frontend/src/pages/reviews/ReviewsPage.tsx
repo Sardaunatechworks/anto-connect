@@ -1,7 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, RotateCcw, XCircle, AlertTriangle, ShieldAlert } from 'lucide-react';
+import {
+  CheckCircle2,
+  RotateCcw,
+  XCircle,
+  AlertTriangle,
+  ClipboardCheck,
+  ShieldAlert,
+} from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
+import { ToastBanner } from '../../components/ui/ToastBanner';
 import { useAuthStore } from '../../store/authStore';
 import type { ReviewItem } from '../../types/domain';
 
@@ -37,14 +48,20 @@ export const ReviewsPage: React.FC = () => {
   ) => {
     const reason = (reasons[reviewId] ?? '').trim();
     if (!reason) {
-      setError('A documented human decision reason is mandatory for all review outcomes (FR-07, FR-08).');
+      setError('Please enter a reason before recording your decision.');
       return;
     }
     setError(null);
     setMessage(null);
     try {
       await apiClient.post(`/reviews/${reviewId}/decision`, { decision, reason });
-      setMessage(`Review #${reviewId} recorded as ${decision.replace(/_/g, ' ')}.`);
+      setMessage(
+        decision === 'approved'
+          ? 'Application approved and member activated.'
+          : decision === 'returned_for_correction'
+            ? 'Application returned for correction.'
+            : 'Application rejected.'
+      );
       await loadQueue();
     } catch (err) {
       setError(extractApiError(err));
@@ -52,34 +69,25 @@ export const ReviewsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Membership Review &amp; Duplicate Resolution Workbench
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Human-only decision queue. Self-approval is blocked server-side; duplicate signals never
-          auto-merge or auto-reject (FR-07, FR-08).
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Review Queue"
+        subtitle="Approve, request corrections, or reject pending membership applications."
+      />
 
-      {error && (
-        <div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800 border border-red-200">
-          {error}
-        </div>
-      )}
+      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
       {message && (
-        <div role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 border border-emerald-200">
-          {message}
-        </div>
+        <ToastBanner type="success" message={message} onDismiss={() => setMessage(null)} />
       )}
 
       {loading ? (
-        <div className="p-8 text-center text-sm text-slate-600">Loading review queue...</div>
+        <LoadingSkeleton rows={3} />
       ) : items.length === 0 ? (
-        <div className="rounded-xl bg-white p-8 text-center text-sm text-slate-600 border border-slate-200">
-          All pending membership reviews and duplicate cases in your scope have been cleared.
-        </div>
+        <EmptyState
+          icon={ClipboardCheck}
+          title="No applications awaiting approval"
+          description="All pending membership applications and duplicate checks in your assigned area have been reviewed."
+        />
       ) : (
         <div className="space-y-4">
           {items.map((item) => {
@@ -89,76 +97,75 @@ export const ReviewsPage: React.FC = () => {
             return (
               <div
                 key={item.id}
-                className={`rounded-2xl bg-white p-5 shadow-xs border-2 ${
-                  isDuplicate ? 'border-amber-400' : 'border-slate-200'
-                } space-y-4`}
+                className={`rounded-xl bg-white p-4 sm:p-5 border shadow-2xs space-y-4 ${
+                  isDuplicate ? 'border-[#F28C28]' : 'border-slate-200'
+                }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {isDuplicate ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
-                        <AlertTriangle className="h-3.5 w-3.5" />
-                        Potential Duplicate Signal ({item.match_signal})
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF4E8] px-3 py-1 text-xs font-medium text-[#B45309]">
+                        <AlertTriangle className="h-3.5 w-3.5 text-[#F28C28]" />
+                        Possible Duplicate Match
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900">
-                        Initial Membership Approval
+                      <span className="inline-flex items-center rounded-full bg-[#EBF4FB] px-3 py-1 text-xs font-medium text-[#1769AA]">
+                        New Application
                       </span>
                     )}
                     <StatusBadge status={item.member.status} />
                   </div>
-                  <div className="text-xs text-slate-500">
-                    Submitted by <span className="font-semibold">{item.submitted_by_name}</span>
+                  <div className="text-xs text-[#667085]">
+                    Submitted {new Date(item.created_at).toLocaleDateString()} by{' '}
+                    <span className="font-medium text-[#172B3A]">{item.submitted_by_name}</span>
                   </div>
                 </div>
 
-                {/* Side-by-Side Comparison when Duplicate Signal Triggered */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="rounded-xl bg-slate-50 p-4 border border-slate-200 space-y-1">
-                    <div className="text-xs font-bold uppercase text-slate-500">
-                      Incoming Record
-                    </div>
-                    <div className="text-base font-bold text-slate-900">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="rounded-lg bg-[#F7F9FC] p-3.5 border border-slate-200/80 space-y-1">
+                    <div className="text-xs font-medium text-[#667085]">Applicant Details</div>
+                    <div className="text-sm font-semibold text-[#172B3A]">
                       {item.member.full_name}
                     </div>
-                    <div className="text-xs font-code text-[#0f4c81]">
+                    <div className="text-xs font-code text-[#1769AA]">
                       {item.member.public_member_id}
                     </div>
-                    <div className="text-xs text-slate-600 font-code">
+                    <div className="text-xs text-[#667085]">
                       {item.member.lga.name} &rsaquo; {item.member.ward.name} &rsaquo;{' '}
                       {item.member.polling_unit.display_label}
                     </div>
                     {item.masked_identifier && (
-                      <div className="text-xs font-code text-amber-900 pt-1">
-                        Masked Match Signal: {item.masked_identifier}
+                      <div className="text-xs font-code text-[#B45309] pt-1">
+                        Matched Reference: {item.masked_identifier}
                       </div>
                     )}
                   </div>
 
                   {item.candidate_member && (
-                    <div className="rounded-xl bg-amber-50/60 p-4 border border-amber-200 space-y-1">
-                      <div className="text-xs font-bold uppercase text-amber-900">
-                        Existing Matched Candidate (Restricted View)
+                    <div className="rounded-lg bg-[#FFF4E8]/70 p-3.5 border border-[#F28C28]/40 space-y-1">
+                      <div className="text-xs font-medium text-[#B45309]">
+                        Existing Record Found
                       </div>
-                      <div className="text-base font-bold text-slate-900">
+                      <div className="text-sm font-semibold text-[#172B3A]">
                         {item.candidate_member.full_name}
                       </div>
-                      <div className="text-xs font-code text-amber-900">
+                      <div className="text-xs font-code text-[#172B3A]">
                         {item.candidate_member.public_member_id}
                       </div>
-                      <div className="text-xs text-slate-600">
-                        Status: {item.candidate_member.status}
+                      <div className="text-xs text-[#667085]">
+                        Please compare both records and decide whether to approve, request
+                        correction, or reject.
                       </div>
                     </div>
                   )}
                 </div>
 
                 {isOwnSubmission ? (
-                  <div className="rounded-lg bg-slate-100 p-3 text-xs text-slate-700 flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4 text-slate-600 shrink-0" />
+                  <div className="rounded-lg bg-[#F7F9FC] p-3 text-xs text-[#667085] border border-slate-200 flex items-center gap-2">
+                    <ShieldAlert className="h-4 w-4 text-[#667085] shrink-0" />
                     <span>
-                      Separation of Duties (FR-07): You submitted this record and cannot approve
-                      your own submission. Another authorized reviewer must decide.
+                      You submitted this application. Another authorized reviewer must complete the
+                      approval.
                     </span>
                   </div>
                 ) : (
@@ -166,9 +173,9 @@ export const ReviewsPage: React.FC = () => {
                     <div>
                       <label
                         htmlFor={`reason-${item.id}`}
-                        className="block text-xs font-bold text-slate-700 mb-1"
+                        className="block text-xs font-medium text-[#172B3A] mb-1"
                       >
-                        Mandatory Reviewer Decision Reason <span className="text-red-700">*</span>
+                        Decision Reason <span className="text-[#C62828]">*</span>
                       </label>
                       <input
                         id={`reason-${item.id}`}
@@ -177,7 +184,7 @@ export const ReviewsPage: React.FC = () => {
                         onChange={(e) =>
                           setReasons((prev) => ({ ...prev, [item.id]: e.target.value }))
                         }
-                        placeholder="Record verification rationale or required field corrections..."
+                        placeholder="Add a brief note explaining your decision..."
                         className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                       />
                     </div>
@@ -185,26 +192,26 @@ export const ReviewsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => submitDecision(item.id, 'approved')}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#157347] px-4 py-2 text-xs font-bold text-white hover:bg-[#0f5132]"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#23965B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B7A49]"
                       >
                         <CheckCircle2 className="h-4 w-4" />
-                        Approve &amp; Activate
+                        Approve
                       </button>
                       <button
                         type="button"
                         onClick={() => submitDecision(item.id, 'returned_for_correction')}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#d95d00] px-4 py-2 text-xs font-bold text-white hover:bg-[#b84a00]"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#F28C28] bg-[#FFF4E8] px-4 py-2 text-xs font-semibold text-[#B45309] hover:bg-orange-100"
                       >
                         <RotateCcw className="h-4 w-4" />
-                        Return for Correction
+                        Request Correction
                       </button>
                       <button
                         type="button"
                         onClick={() => submitDecision(item.id, 'rejected')}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#C62828] px-4 py-2 text-xs font-semibold text-white hover:bg-red-800"
                       >
                         <XCircle className="h-4 w-4" />
-                        Reject Record
+                        Reject
                       </button>
                     </div>
                   </div>

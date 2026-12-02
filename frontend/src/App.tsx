@@ -12,6 +12,7 @@ import { PublicVerifyPage } from './pages/verification/PublicVerifyPage';
 import { LocationsMasterPage } from './pages/locations/LocationsMasterPage';
 import { ActivitiesAndReportsPage } from './pages/operations/ActivitiesAndReportsPage';
 import { GovernanceAdminPage } from './pages/governance/GovernanceAdminPage';
+import { SettingsPage } from './pages/settings/SettingsPage';
 
 const ProtectedLayout: React.FC = () => {
   const { user, initialized, fetchMe } = useAuthStore();
@@ -24,8 +25,8 @@ const ProtectedLayout: React.FC = () => {
 
   if (!initialized) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
-        Verifying session security...
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F9FC] text-sm font-medium text-[#667085]">
+        Loading ANTO Connect...
       </div>
     );
   }
@@ -41,21 +42,23 @@ export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Publicly accessible routes */}
+        {/* Public routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/verify/:token" element={<PublicVerifyPage />} />
         <Route path="/verify-lookup" element={<PublicVerifyPage />} />
 
-        {/* UX Route Guard (Server-side RBAC remains authoritative — FR-01) */}
+        {/* Authenticated routes */}
         <Route element={<ProtectedLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/members" element={<MembersPage />} />
           <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/committees" element={<CommitteesAndAppointmentsPage />} />
-          <Route path="/cards" element={<CardsStudioPage />} />
           <Route path="/locations" element={<LocationsMasterPage />} />
+          <Route path="/cards" element={<CardsStudioPage />} />
           <Route path="/operations" element={<ActivitiesAndReportsPage />} />
-          <Route path="/governance" element={<GovernanceAdminPage />} />
+          <Route path="/administration" element={<GovernanceAdminPage />} />
+          <Route path="/governance" element={<Navigate to="/administration" replace />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

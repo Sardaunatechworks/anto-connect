@@ -1,40 +1,44 @@
 import React from 'react';
 
 const STYLES: Record<string, string> = {
-  active: 'bg-emerald-50 text-emerald-800 ring-emerald-600/30',
-  verified: 'bg-emerald-50 text-emerald-800 ring-emerald-600/30',
-  approved: 'bg-emerald-50 text-emerald-800 ring-emerald-600/30',
-  submitted: 'bg-sky-50 text-sky-800 ring-sky-600/30',
-  pending: 'bg-amber-50 text-amber-900 ring-amber-600/30',
-  pending_review: 'bg-amber-50 text-amber-900 ring-amber-600/30',
-  needs_correction: 'bg-orange-50 text-orange-900 ring-orange-600/30',
-  unverified_placeholder: 'bg-orange-50 text-orange-900 ring-orange-600/30',
-  returned: 'bg-orange-50 text-orange-900 ring-orange-600/30',
-  draft: 'bg-slate-100 text-slate-700 ring-slate-500/30',
-  closed: 'bg-slate-100 text-slate-700 ring-slate-500/30',
-  replaced: 'bg-slate-100 text-slate-700 ring-slate-500/30',
-  withdrawn_archived: 'bg-slate-100 text-slate-700 ring-slate-500/30',
-  suspended: 'bg-red-50 text-red-800 ring-red-600/30',
-  revoked: 'bg-red-50 text-red-800 ring-red-600/30',
-  rejected: 'bg-red-50 text-red-800 ring-red-600/30',
-  expired: 'bg-rose-50 text-rose-800 ring-rose-600/30',
+  active: 'bg-[#ECF8F1] text-[#1B7A49] ring-[#23965B]/25',
+  verified: 'bg-[#ECF8F1] text-[#1B7A49] ring-[#23965B]/25',
+  approved: 'bg-[#ECF8F1] text-[#1B7A49] ring-[#23965B]/25',
+  submitted: 'bg-[#EBF4FB] text-[#1769AA] ring-[#1769AA]/25',
+  pending: 'bg-[#FFF4E8] text-[#B45309] ring-[#F28C28]/35',
+  pending_review: 'bg-[#FFF4E8] text-[#B45309] ring-[#F28C28]/35',
+  needs_correction: 'bg-[#FFF4E8] text-[#B45309] ring-[#F28C28]/35',
+  unverified_placeholder: 'bg-[#FFF4E8] text-[#B45309] ring-[#F28C28]/35',
+  returned: 'bg-[#FFF4E8] text-[#B45309] ring-[#F28C28]/35',
+  returned_for_correction: 'bg-[#FFF4E8] text-[#B45309] ring-[#F28C28]/35',
+  draft: 'bg-slate-100 text-[#667085] ring-slate-300',
+  closed: 'bg-slate-100 text-[#667085] ring-slate-300',
+  replaced: 'bg-slate-100 text-[#667085] ring-slate-300',
+  withdrawn_archived: 'bg-slate-100 text-[#667085] ring-slate-300',
+  open: 'bg-[#EBF4FB] text-[#1769AA] ring-[#1769AA]/25',
+  suspended: 'bg-[#FEF2F2] text-[#C62828] ring-red-600/25',
+  revoked: 'bg-[#FEF2F2] text-[#C62828] ring-red-600/25',
+  rejected: 'bg-[#FEF2F2] text-[#C62828] ring-red-600/25',
+  expired: 'bg-[#FEF2F2] text-[#C62828] ring-red-600/25',
 };
 
 const LABELS: Record<string, string> = {
   needs_correction: 'Needs Correction',
-  withdrawn_archived: 'Withdrawn / Archived',
-  pending_review: 'Pending Review',
-  unverified_placeholder: 'Unverified (OD-07)',
+  returned_for_correction: 'Needs Correction',
+  withdrawn_archived: 'Archived',
+  pending_review: 'Awaiting Approval',
+  unverified_placeholder: 'Pending Verification',
 };
 
 export const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
   const key = status.toLowerCase();
-  const cls = STYLES[key] ?? 'bg-slate-100 text-slate-800 ring-slate-500/20';
-  const label = LABELS[key] ?? status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const cls = STYLES[key] ?? 'bg-slate-100 text-[#172B3A] ring-slate-300';
+  const label =
+    LABELS[key] ?? status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${cls}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${cls}`}
     >
       {label}
     </span>

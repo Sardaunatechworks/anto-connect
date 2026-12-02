@@ -3,16 +3,22 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Search,
-  Lock,
-  CheckCircle2,
-  AlertCircle,
   Eye,
-  X,
-  FileText,
+  Users,
+  Edit3,
+  Check,
+  Lock,
 } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { LocationCascadeSelect } from '../../components/common/LocationCascadeSelect';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { ModalSheet } from '../../components/ui/ModalSheet';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
+import { ToastBanner } from '../../components/ui/ToastBanner';
+import { Pagination } from '../../components/ui/Pagination';
+import { useAuthStore } from '../../store/authStore';
 import type { MemberRecord } from '../../types/domain';
 
 interface RegistrationConfig {
@@ -24,50 +30,80 @@ interface RegistrationConfig {
   privacy_notice_summary: string;
 }
 
-const DRAFT_STORAGE_KEY = 'agcn_session_member_draft_v1';
+const DRAFT_STORAGE_KEY = 'agcn_session_member_draft_v2';
 
 export const MembersPage: React.FC = () => {
+  const { hasPermission } = useAuthStore();
   const [searchParams, setSearchParams] = useSearchParams();
+
   const [members, setMembers] = useState<MemberRecord[]>([]);
+  const [totalMembers, setTotalMembers] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+
+  // Filters
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [filterLgaId, setFilterLgaId] = useState<number | ''>('');
+  const [filterWardId, setFilterWardId] = useState<number | ''>('');
+  const [filterPuId, setFilterPuId] = useState<number | ''>('');
+
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const [showRegister, setShowRegister] = useState(searchParams.get('register') === '1');
+  // Registration Modal (4-Step Guided Flow)
+  const [registerOpen, setRegisterOpen] = useState(searchParams.get('register') === '1');
   const [regConfig, setRegConfig] = useState<RegistrationConfig | null>(null);
-  const [selectedMember, setSelectedMember] = useState<MemberRecord | null>(null);
-  const [memberHistory, setMemberHistory] = useState<
-    Array<{ from_status: string | null; to_status: string; reason: string | null; actor_name: string; created_at: string }>
-  >([]);
-
-  // 3-Step Mobile-First Wizard State (NFR-04 360px flow + save/resume draft)
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [fullName, setFullName] = useState('');
+  const [dob, setDob] = useState('');
+  const [partyMembershipId, setPartyMembershipId] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
   const [lgaId, setLgaId] = useState<number | ''>('');
   const [wardId, setWardId] = useState<number | ''>('');
   const [puId, setPuId] = useState<number | ''>('');
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
   const [vin, setVin] = useState('');
-  const [dob, setDob] = useState('');
-  const [address, setAddress] = useState('');
-  const [partyMembershipId, setPartyMembershipId] = useState('');
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const loadMembers = async () => {
+  // Profile & Edit Modal
+  const [selectedMember, setSelectedMember] = useState<MemberRecord | null>(null);
+  const [memberHistory, setMemberHistory] = useState<
+    Array<{
+      from_status: string | null;
+      to_status: string;
+      reason: string | null;
+      actor_name: string;
+      created_at: string;
+    }>
+  >([]);
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const loadMembers = async (targetPage = page) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiClient.get<{ data: MemberRecord[] }>('/members', {
+      const res = await apiClient.get<{
+        data: MemberRecord[];
+        meta?: { current_page: number; total: number };
+      }>('/members', {
         params: {
-          q: query || undefined,
+          page: targetPage,
+          q: query.trim() || undefined,
           status: statusFilter || undefined,
+          lga_id: filterLgaId || undefined,
+          ward_id: filterWardId || undefined,
+          pu_id: filterPuId || undefined,
         },
       });
       setMembers(res.data.data);
+      setTotalMembers(res.data.meta?.total ?? res.data.data.length);
     } catch (err) {
       setError(extractApiError(err));
     } finally {
@@ -76,8 +112,8 @@ export const MembersPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadMembers();
-  }, [statusFilter]);
+    loadMembers(page);
+  }, [page, statusFilter, filterLgaId, filterWardId, filterPuId]);
 
   useEffect(() => {
     apiClient
@@ -85,17 +121,16 @@ export const MembersPage: React.FC = () => {
       .then((res) => setRegConfig(res.data.data))
       .catch(() => {});
 
-    // Restore non-sensitive session draft if interrupted on mobile connection
     try {
       const saved = sessionStorage.getItem(DRAFT_STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.fullName) setFullName(parsed.fullName);
-        if (parsed.phone) setPhone(parsed.phone);
-        if (parsed.email) setEmail(parsed.email);
-        if (parsed.lgaId) setLgaId(parsed.lgaId);
-        if (parsed.wardId) setWardId(parsed.wardId);
-        if (parsed.puId) setPuId(parsed.puId);
+        const p = JSON.parse(saved);
+        if (p.fullName) setFullName(p.fullName);
+        if (p.phone) setPhone(p.phone);
+        if (p.email) setEmail(p.email);
+        if (p.lgaId) setLgaId(p.lgaId);
+        if (p.wardId) setWardId(p.wardId);
+        if (p.puId) setPuId(p.puId);
       }
     } catch {
       // Ignore storage errors
@@ -115,29 +150,41 @@ export const MembersPage: React.FC = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    loadMembers();
+    setPage(1);
+    loadMembers(1);
   };
 
   const resetForm = () => {
     setFullName('');
+    setDob('');
+    setPartyMembershipId('');
     setPhone('');
     setEmail('');
-    setVin('');
-    setDob('');
     setAddress('');
-    setPartyMembershipId('');
+    setVin('');
     setPrivacyAccepted(false);
     setStep(1);
     sessionStorage.removeItem(DRAFT_STORAGE_KEY);
   };
 
+  const closeRegister = () => {
+    setRegisterOpen(false);
+    setSearchParams({});
+  };
+
   const submitMember = async (saveAsDraft: boolean) => {
-    if (!puId || !fullName.trim()) {
-      setError('Please select a verified Polling Unit and enter the member full name.');
+    if (!fullName.trim()) {
+      setError('Please enter the member full name.');
+      setStep(1);
+      return;
+    }
+    if (!puId) {
+      setError('Please select a verified LGA, Ward, and Polling Unit.');
+      setStep(3);
       return;
     }
     if (!saveAsDraft && !privacyAccepted) {
-      setError('Please confirm the NDPA Collection Notice acknowledgment before submitting.');
+      setError('Please confirm the data collection notice before submitting.');
       return;
     }
 
@@ -148,7 +195,6 @@ export const MembersPage: React.FC = () => {
       const res = await apiClient.post<{
         data: MemberRecord;
         duplicate_flagged?: boolean;
-        message?: string;
       }>('/members', {
         lga_id: lgaId,
         ward_id: wardId,
@@ -165,15 +211,15 @@ export const MembersPage: React.FC = () => {
       });
 
       resetForm();
-      setShowRegister(false);
-      setSearchParams({});
+      closeRegister();
       setSuccessMsg(
         res.data.duplicate_flagged
-          ? `Member ${res.data.data.public_member_id} saved and routed to Restricted Duplicate Review Queue (FR-08).`
-          : res.data.message ??
-              `Member ${res.data.data.public_member_id} recorded (${res.data.data.status}).`
+          ? `Member ${res.data.data.public_member_id} submitted and flagged for duplicate review.`
+          : saveAsDraft
+            ? `Draft saved for ${res.data.data.full_name} (${res.data.data.public_member_id}).`
+            : `Member ${res.data.data.full_name} (${res.data.data.public_member_id}) submitted for approval.`
       );
-      await loadMembers();
+      await loadMembers(1);
     } catch (err) {
       setError(extractApiError(err));
     } finally {
@@ -183,6 +229,10 @@ export const MembersPage: React.FC = () => {
 
   const openProfile = async (member: MemberRecord) => {
     setSelectedMember(member);
+    setEditing(false);
+    setEditName(member.full_name);
+    setEditPhone(member.phone ?? '');
+    setEditEmail(member.email ?? '');
     try {
       const res = await apiClient.get<{
         data: {
@@ -203,79 +253,411 @@ export const MembersPage: React.FC = () => {
     }
   };
 
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedMember) return;
+    setSavingEdit(true);
+    setError(null);
+    try {
+      const res = await apiClient.patch<{ data: MemberRecord }>(`/members/${selectedMember.id}`, {
+        full_name: editName.trim(),
+        phone: editPhone.trim() || null,
+        email: editEmail.trim() || null,
+        version: selectedMember.version,
+      });
+      setSelectedMember(res.data.data);
+      setEditing(false);
+      setSuccessMsg(`Updated ${res.data.data.full_name}'s record.`);
+      await loadMembers(page);
+    } catch (err) {
+      setError(extractApiError(err));
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Membership Directory</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Scoped registration, status tracking, and correction workflows (FR-07, FR-11, FR-14)
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowRegister((v) => !v)}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#d95d00] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#b84a00]"
-        >
-          {showRegister ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {showRegister ? 'Close Registration Wizard' : 'Register New Member'}
-        </button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Members"
+        subtitle="Search, filter, view, and register members in your assigned area."
+        actions={
+          hasPermission('members.create') && (
+            <button
+              type="button"
+              onClick={() => setRegisterOpen(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#1769AA] px-4 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
+            >
+              <Plus className="h-4 w-4" />
+              Register Member
+            </button>
+          )
+        }
+      />
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl bg-red-50 p-4 text-sm text-red-800 border border-red-200 flex items-start gap-2"
-        >
-          <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-
+      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
       {successMsg && (
-        <div
-          role="status"
-          className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 border border-emerald-200 flex items-start gap-2"
-        >
-          <CheckCircle2 className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
-          <span>{successMsg}</span>
+        <ToastBanner type="success" message={successMsg} onDismiss={() => setSuccessMsg(null)} />
+      )}
+
+      {/* Search & Location/Status Filters */}
+      <form
+        onSubmit={handleSearch}
+        className="rounded-xl bg-white p-4 border border-slate-200 shadow-2xs space-y-3"
+      >
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <label htmlFor="member-search" className="sr-only">
+              Search by name or Member ID
+            </label>
+            <input
+              id="member-search"
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by name or Member ID..."
+              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#172B3A]"
+            />
+          </div>
+          <select
+            aria-label="Filter by status"
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#172B3A]"
+          >
+            <option value="">All Statuses</option>
+            <option value="draft">Draft</option>
+            <option value="submitted">Submitted</option>
+            <option value="needs_correction">Needs Correction</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <button
+            type="submit"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1769AA] px-4 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
+          >
+            <Search className="h-4 w-4" />
+            Search
+          </button>
+        </div>
+
+        <LocationCascadeSelect
+          lgaId={filterLgaId}
+          wardId={filterWardId}
+          puId={filterPuId}
+          required={false}
+          blockPlaceholders={false}
+          onChange={({ lgaId: l, wardId: w, puId: p }) => {
+            setFilterLgaId(l);
+            setFilterWardId(w);
+            setFilterPuId(p);
+            setPage(1);
+          }}
+        />
+      </form>
+
+      {/* Member Directory List */}
+      {loading ? (
+        <LoadingSkeleton rows={5} />
+      ) : members.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No members found"
+          description="Register a member or adjust your search filters to view records."
+          action={
+            hasPermission('members.create') ? (
+              <button
+                type="button"
+                onClick={() => setRegisterOpen(true)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#1769AA] px-4 py-2 text-sm font-semibold text-white"
+              >
+                <Plus className="h-4 w-4" />
+                Register Member
+              </button>
+            ) : undefined
+          }
+        />
+      ) : (
+        <div className="rounded-xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
+          {/* Mobile Cards (< 768px) */}
+          <div className="md:hidden divide-y divide-slate-200">
+            {members.map((m) => (
+              <div key={m.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-[#172B3A] truncate">
+                      {m.full_name}
+                    </div>
+                    <div className="text-xs font-code text-[#1769AA]">{m.public_member_id}</div>
+                  </div>
+                  <StatusBadge status={m.status} />
+                </div>
+                <div className="text-xs text-[#667085]">
+                  {m.lga.name} &rsaquo; {m.ward.name} &rsaquo; {m.polling_unit.name}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openProfile(m)}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-[#F7F9FC] px-3 py-2 text-xs font-semibold text-[#172B3A]"
+                >
+                  <Eye className="h-4 w-4" />
+                  View Profile
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table (>= 768px) */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <thead className="bg-[#F7F9FC] text-left text-xs font-medium text-[#667085]">
+                <tr>
+                  <th className="px-5 py-3">Member ID</th>
+                  <th className="px-4 py-3">Full Name</th>
+                  <th className="px-4 py-3">Assigned Location</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Committee Role</th>
+                  <th className="px-5 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {members.map((m) => (
+                  <tr key={m.id} className="hover:bg-slate-50/80">
+                    <td className="px-5 py-3.5 font-code font-medium text-[#1769AA]">
+                      {m.public_member_id}
+                    </td>
+                    <td className="px-4 py-3.5 font-medium text-[#172B3A]">{m.full_name}</td>
+                    <td className="px-4 py-3.5 text-xs text-[#667085]">
+                      <div className="text-[#172B3A]">
+                        {m.lga.name} &bull; {m.ward.name}
+                      </div>
+                      <div className="font-code">{m.polling_unit.display_label}</div>
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <StatusBadge status={m.status} />
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-[#667085]">
+                      {m.active_positions.length > 0
+                        ? m.active_positions.map((p) => p.position_name).join(', ')
+                        : 'Member'}
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => openProfile(m)}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-[#172B3A] hover:bg-slate-100"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <Pagination
+            currentPage={page}
+            totalItems={totalMembers}
+            onPageChange={(p) => setPage(p)}
+          />
         </div>
       )}
 
-      {/* 3-Step Mobile-First Registration Wizard (360px tested) */}
-      {showRegister && (
-        <section
-          aria-label="Member Registration Form"
-          className="rounded-2xl bg-white p-5 sm:p-6 shadow-sm border-2 border-[#0f4c81]/30 space-y-5"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 pb-4">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                Guided Member Registration (Step {step} of 3)
-              </h2>
-              <p className="text-xs text-slate-600">
-                Draft progress auto-saves in session so intermittent field signal never loses entry.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 text-xs font-bold">
-              {[1, 2, 3].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setStep(n as 1 | 2 | 3)}
-                  className={`min-h-9 min-w-9 rounded-full px-3 ${
-                    step === n
-                      ? 'bg-[#0f4c81] text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
+      {/* 4-Step Guided Member Registration Sheet */}
+      <ModalSheet
+        open={registerOpen}
+        onClose={closeRegister}
+        title="Register New Member"
+        subtitle={`Step ${step} of 4 — ${
+          step === 1
+            ? 'Personal Information'
+            : step === 2
+              ? 'Contact Information'
+              : step === 3
+                ? 'Location Information'
+                : 'Review and Submit'
+        }`}
+      >
+        <div className="space-y-5">
+          {/* Progress Steps */}
+          <div className="grid grid-cols-4 gap-2">
+            {[
+              { n: 1, label: 'Personal' },
+              { n: 2, label: 'Contact' },
+              { n: 3, label: 'Location' },
+              { n: 4, label: 'Review' },
+            ].map((s) => (
+              <button
+                key={s.n}
+                type="button"
+                onClick={() => setStep(s.n as 1 | 2 | 3 | 4)}
+                className={`rounded-lg px-2 py-2 text-xs font-medium text-center border transition-colors ${
+                  step === s.n
+                    ? 'bg-[#FFF4E8] border-[#F28C28] text-[#172B3A] font-semibold'
+                    : step > s.n
+                      ? 'bg-[#ECF8F1] border-[#23965B]/30 text-[#1B7A49]'
+                      : 'bg-[#F7F9FC] border-slate-200 text-[#667085]'
+                }`}
+              >
+                {s.n}. {s.label}
+              </button>
+            ))}
           </div>
 
           {step === 1 && (
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="reg-fullname"
+                  className="block text-sm font-medium text-[#172B3A] mb-1"
+                >
+                  Full Name <span className="text-[#C62828]">*</span>
+                </label>
+                <input
+                  id="reg-fullname"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Enter member full name"
+                  className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                />
+              </div>
+
+              {regConfig?.dob_mode !== 'off' && (
+                <div>
+                  <label htmlFor="reg-dob" className="block text-sm font-medium text-[#172B3A] mb-1">
+                    Date of Birth (Optional)
+                  </label>
+                  <input
+                    id="reg-dob"
+                    type="date"
+                    max={new Date().toISOString().split('T')[0]}
+                    value={dob}
+                    onChange={(e) => setDob(e.target.value)}
+                    className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label
+                  htmlFor="reg-party-id"
+                  className="block text-sm font-medium text-[#172B3A] mb-1"
+                >
+                  Party Membership Reference (Optional)
+                </label>
+                <input
+                  id="reg-party-id"
+                  type="text"
+                  value={partyMembershipId}
+                  onChange={(e) => setPartyMembershipId(e.target.value)}
+                  placeholder="Optional card reference"
+                  className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-code"
+                />
+              </div>
+
+              <div className="rounded-lg bg-[#F7F9FC] p-3 text-xs text-[#667085] border border-slate-200 flex items-center gap-2">
+                <Lock className="h-4 w-4 shrink-0 text-[#667085]" />
+                <span>
+                  National Identification Number (NIN) collection is currently disabled until
+                  privacy approval is completed.
+                </span>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="min-h-11 rounded-lg bg-[#1769AA] px-5 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="reg-phone"
+                  className="block text-sm font-medium text-[#172B3A] mb-1"
+                >
+                  Phone Number (Optional)
+                </label>
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+234 800 000 0000"
+                  className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="reg-email"
+                  className="block text-sm font-medium text-[#172B3A] mb-1"
+                >
+                  Email Address (Optional)
+                </label>
+                <input
+                  id="reg-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="member@example.org"
+                  className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                />
+              </div>
+
+              {regConfig?.address_mode !== 'off' && (
+                <div>
+                  <label
+                    htmlFor="reg-address"
+                    className="block text-sm font-medium text-[#172B3A] mb-1"
+                  >
+                    Community / Locality (Optional)
+                  </label>
+                  <input
+                    id="reg-address"
+                    type="text"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Area or town name"
+                    className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                  />
+                </div>
+              )}
+
+              <div className="flex justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-[#172B3A]"
+                >
+                  Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep(3)}
+                  className="min-h-11 rounded-lg bg-[#1769AA] px-5 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
             <div className="space-y-4">
               <LocationCascadeSelect
                 lgaId={lgaId}
@@ -288,211 +670,79 @@ export const MembersPage: React.FC = () => {
                 }}
               />
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="sm:col-span-1">
-                  <label
-                    htmlFor="member-fullname"
-                    className="block text-sm font-semibold text-slate-800 mb-1"
-                  >
-                    Full Name <span className="text-red-700">*</span>
+              {regConfig?.vin_mode !== 'off' && (
+                <div>
+                  <label htmlFor="reg-vin" className="block text-sm font-medium text-[#172B3A] mb-1">
+                    Voter Identification Number — VIN (Optional)
                   </label>
                   <input
-                    id="member-fullname"
+                    id="reg-vin"
                     type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Aminu Musa Abdullahi"
-                    className="min-h-12 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                    value={vin}
+                    onChange={(e) => setVin(e.target.value)}
+                    placeholder="Optional voter card number"
+                    className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-code"
                   />
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="member-phone"
-                    className="block text-sm font-semibold text-slate-800 mb-1"
-                  >
-                    Phone Number (Optional)
-                  </label>
-                  <input
-                    id="member-phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+2348000000000"
-                    className="min-h-12 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="member-email"
-                    className="block text-sm font-semibold text-slate-800 mb-1"
-                  >
-                    Email Address (Optional)
-                  </label>
-                  <input
-                    id="member-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="member@example.org"
-                    className="min-h-12 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => submitMember(true)}
-                  disabled={submitting}
-                  className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-                >
-                  Save as Draft
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="min-h-11 rounded-lg bg-[#0f4c81] px-5 py-2 text-sm font-bold text-white hover:bg-[#092c4c]"
-                >
-                  Next: Policy-Gated Fields &rarr;
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-4">
-              {/* NIN Gate Notice (OD-03 / SRS §6) */}
-              <div className="rounded-lg bg-slate-100 p-3.5 text-xs text-slate-700 border border-slate-300 flex items-start gap-2.5">
-                <Lock className="h-4 w-4 shrink-0 text-slate-600 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900">
-                    NIN Collection Gate ({regConfig?.nin_enabled ? 'Enabled' : 'Disabled — OD-03'}):
-                  </span>{' '}
-                  National Identification Number collection remains disabled until DPIA and Nigerian
-                  privacy/legal approval are signed off. Sensitive fields below are encrypted at
-                  rest and omitted from cards, QR codes, and general exports.
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="party-id"
-                    className="block text-sm font-semibold text-slate-800 mb-1"
-                  >
-                    Party Membership Reference (Optional, Masked)
-                  </label>
-                  <input
-                    id="party-id"
-                    type="text"
-                    value={partyMembershipId}
-                    onChange={(e) => setPartyMembershipId(e.target.value)}
-                    placeholder="Optional party card reference"
-                    className="min-h-12 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-code"
-                  />
-                </div>
-
-                {regConfig?.vin_mode !== 'off' && (
-                  <div>
-                    <label
-                      htmlFor="member-vin"
-                      className="block text-sm font-semibold text-slate-800 mb-1"
-                    >
-                      Voter Identification Number — VIN (OD-02 Optional)
-                    </label>
-                    <input
-                      id="member-vin"
-                      type="text"
-                      value={vin}
-                      onChange={(e) => setVin(e.target.value)}
-                      placeholder="INEC Voter Identification Number"
-                      className="min-h-12 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-code"
-                    />
-                  </div>
-                )}
-
-                {regConfig?.dob_mode !== 'off' && (
-                  <div>
-                    <label
-                      htmlFor="member-dob"
-                      className="block text-sm font-semibold text-slate-800 mb-1"
-                    >
-                      Date of Birth (Encrypted, Optional)
-                    </label>
-                    <input
-                      id="member-dob"
-                      type="date"
-                      max={new Date().toISOString().split('T')[0]}
-                      value={dob}
-                      onChange={(e) => setDob(e.target.value)}
-                      className="min-h-12 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-                )}
-
-                {regConfig?.address_mode !== 'off' && (
-                  <div>
-                    <label
-                      htmlFor="member-address"
-                      className="block text-sm font-semibold text-slate-800 mb-1"
-                    >
-                      Locality / Residential Area (Avoid GPS Coordinates)
-                    </label>
-                    <input
-                      id="member-address"
-                      type="text"
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      placeholder="Community / locality name only"
-                      className="min-h-12 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-                )}
-              </div>
+              )}
 
               <div className="flex justify-between pt-2">
                 <button
                   type="button"
-                  onClick={() => setStep(1)}
-                  className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+                  onClick={() => setStep(2)}
+                  className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-[#172B3A]"
                 >
-                  &larr; Back
+                  Back
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStep(3)}
-                  className="min-h-11 rounded-lg bg-[#0f4c81] px-5 py-2 text-sm font-bold text-white"
+                  onClick={() => setStep(4)}
+                  className="min-h-11 rounded-lg bg-[#1769AA] px-5 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
                 >
-                  Next: Privacy Notice &amp; Submit &rarr;
+                  Review Details
                 </button>
               </div>
             </div>
           )}
 
-          {step === 3 && (
+          {step === 4 && (
             <div className="space-y-4">
-              <div className="rounded-xl bg-[#f0f6fc] p-4 border border-sky-200 text-xs text-slate-800 space-y-2">
-                <div className="font-bold text-[#092c4c] flex items-center gap-1.5">
-                  <FileText className="h-4 w-4" />
-                  NDPA 2023 Data Collection Notice (SRS §10)
+              <div className="rounded-xl bg-[#F7F9FC] p-4 border border-slate-200 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-[#667085]">Full Name</span>
+                  <span className="font-semibold text-[#172B3A]">{fullName || 'Not entered'}</span>
                 </div>
-                <p>
-                  {regConfig?.privacy_notice_summary ??
-                    'ANTO Grassroots Coordination Network (AGCN) collects minimum necessary membership records strictly for internal committee coordination, card issuance, and accountable administration across Dutse and Kiyawa LGAs. No voter profiling, persuasion scoring, or unauthorized third-party sharing is performed.'}
+                <div className="flex justify-between">
+                  <span className="text-[#667085]">Phone</span>
+                  <span className="text-[#172B3A]">{phone || '—'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#667085]">Email</span>
+                  <span className="text-[#172B3A]">{email || '—'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#667085]">Polling Unit Selected</span>
+                  <span className="font-medium text-[#1769AA]">
+                    {puId ? 'Selected' : 'Missing — go to Step 3'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#EBF4FB] p-4 border border-sky-200 text-xs text-[#172B3A] space-y-2">
+                <div className="font-semibold">Member Data Notice</div>
+                <p className="text-[#667085]">
+                  Information collected is used strictly for AGCN membership administration,
+                  committee coordination, and official ID card issuance.
                 </p>
-                <label className="flex items-start gap-2.5 pt-2 font-semibold text-slate-900 cursor-pointer">
+                <label className="flex items-start gap-2.5 pt-1 font-medium text-[#172B3A] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={privacyAccepted}
                     onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                    className="mt-0.5 h-5 w-5 rounded border-slate-400 text-[#157347]"
+                    className="mt-0.5 h-5 w-5 rounded border-slate-400 text-[#23965B]"
                   />
                   <span>
-                    I confirm the member has been presented with the AGCN Collection Notice and
-                    consents to registration under approved governance rules.
+                    I confirm the member has been informed and consents to this registration.
                   </span>
                 </label>
               </div>
@@ -500,17 +750,17 @@ export const MembersPage: React.FC = () => {
               <div className="flex flex-wrap justify-between gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setStep(2)}
-                  className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+                  onClick={() => setStep(3)}
+                  className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-[#172B3A]"
                 >
-                  &larr; Back
+                  Back
                 </button>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     disabled={submitting}
                     onClick={() => submitMember(true)}
-                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-[#172B3A] hover:bg-slate-50"
                   >
                     Save Draft
                   </button>
@@ -518,217 +768,134 @@ export const MembersPage: React.FC = () => {
                     type="button"
                     disabled={submitting}
                     onClick={() => submitMember(false)}
-                    className="min-h-11 rounded-lg bg-[#157347] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0f5132] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#23965B] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1B7A49] disabled:opacity-60"
                   >
-                    {submitting ? 'Submitting...' : 'Submit for Review'}
+                    <Check className="h-4 w-4" />
+                    {submitting ? 'Submitting...' : 'Submit Registration'}
                   </button>
                 </div>
               </div>
             </div>
           )}
-        </section>
-      )}
-
-      {/* Search & Filter Bar (FR-14: Scoped by Name and Opaque Member ID only) */}
-      <form
-        onSubmit={handleSearch}
-        className="rounded-xl bg-white p-4 shadow-xs border border-slate-200 flex flex-col sm:flex-row gap-3"
-      >
-        <div className="relative flex-1">
-          <label htmlFor="member-search" className="sr-only">
-            Search by Member Name or Public Member ID
-          </label>
-          <input
-            id="member-search"
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search scoped records by Name or Member ID (e.g. AGCN-...)..."
-            className="min-h-11 w-full rounded-lg border border-slate-300 pl-3.5 pr-4 py-2 text-sm"
-          />
         </div>
-        <select
-          aria-label="Filter by membership status"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-        >
-          <option value="">All Statuses</option>
-          <option value="draft">Draft</option>
-          <option value="submitted">Submitted</option>
-          <option value="needs_correction">Needs Correction</option>
-          <option value="active">Active</option>
-          <option value="suspended">Suspended</option>
-          <option value="rejected">Rejected</option>
-        </select>
-        <button
-          type="submit"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0f4c81] px-4 py-2 text-sm font-semibold text-white hover:bg-[#092c4c]"
-        >
-          <Search className="h-4 w-4" />
-          Search
-        </button>
-      </form>
+      </ModalSheet>
 
-      {/* Responsive List: Summary Cards on 360px Mobile, High-Contrast Table on >=640px */}
-      <div className="rounded-xl bg-white shadow-xs border border-slate-200 overflow-hidden">
-        {loading ? (
-          <div className="p-8 text-center text-sm text-slate-600">Loading scoped members...</div>
-        ) : members.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-600">
-            No member records match the current filter within your authorized scope.
-          </div>
-        ) : (
-          <>
-            {/* Mobile Cards (<640px) */}
-            <div className="sm:hidden divide-y divide-slate-200">
-              {members.map((m) => (
-                <div key={m.id} className="p-4 space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-bold text-slate-900 text-sm">{m.full_name}</div>
-                      <div className="text-xs font-code text-[#0f4c81] font-semibold">
-                        {m.public_member_id}
-                      </div>
-                    </div>
-                    <StatusBadge status={m.status} />
-                  </div>
-                  <div className="text-xs text-slate-600 font-code">
-                    {m.lga.name} &rsaquo; {m.ward.name} &rsaquo; {m.polling_unit.display_label}
-                  </div>
+      {/* Member Profile, Edit & History Sheet */}
+      <ModalSheet
+        open={Boolean(selectedMember)}
+        onClose={() => setSelectedMember(null)}
+        title={selectedMember?.full_name ?? 'Member Profile'}
+        subtitle={selectedMember?.public_member_id}
+      >
+        {selectedMember && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <StatusBadge status={selectedMember.status} />
+              {hasPermission('members.update') &&
+                ['draft', 'needs_correction', 'active'].includes(selectedMember.status) && (
                   <button
                     type="button"
-                    onClick={() => openProfile(m)}
-                    className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"
+                    onClick={() => setEditing((v) => !v)}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#172B3A] hover:bg-slate-50"
                   >
-                    <Eye className="h-3.5 w-3.5" />
-                    Inspect Record &amp; History
+                    <Edit3 className="h-3.5 w-3.5" />
+                    {editing ? 'Cancel Edit' : 'Edit Details'}
                   </button>
-                </div>
-              ))}
+                )}
             </div>
 
-            {/* Desktop Table (>=640px) */}
-            <div className="hidden sm:block overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="bg-slate-50 text-left text-xs font-bold uppercase text-slate-600">
-                  <tr>
-                    <th className="px-4 py-3">Member ID</th>
-                    <th className="px-4 py-3">Full Name</th>
-                    <th className="px-4 py-3">LGA / Ward / Polling Unit</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Appointments</th>
-                    <th className="px-4 py-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {members.map((m) => (
-                    <tr key={m.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-code font-bold text-[#0f4c81]">
-                        {m.public_member_id}
-                      </td>
-                      <td className="px-4 py-3 font-semibold text-slate-900">{m.full_name}</td>
-                      <td className="px-4 py-3 text-xs text-slate-700">
-                        <div>
-                          {m.lga.name} &bull; {m.ward.name}
-                        </div>
-                        <div className="font-code text-slate-500">
-                          {m.polling_unit.display_label}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={m.status} />
-                      </td>
-                      <td className="px-4 py-3 text-xs text-slate-700">
-                        {m.active_positions.length > 0
-                          ? m.active_positions.map((p) => p.position_name).join(', ')
-                          : 'General Member'}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openProfile(m)}
-                          className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-                        >
-                          <Eye className="h-3.5 w-3.5" />
-                          Details
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* Member Detail & Immutable Status History Modal */}
-      {selectedMember && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Member Profile Details"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
-        >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
-              <div>
-                <div className="text-xs font-code font-bold text-[#0f4c81]">
-                  {selectedMember.public_member_id}
+            {editing ? (
+              <form onSubmit={handleSaveEdit} className="space-y-3 rounded-xl bg-[#F7F9FC] p-4 border border-slate-200">
+                <div>
+                  <label htmlFor="edit-name" className="block text-xs font-medium text-[#172B3A] mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    id="edit-name"
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  />
                 </div>
-                <h2 className="text-lg font-bold text-slate-900">{selectedMember.full_name}</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedMember(null)}
-                className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div className="rounded-lg bg-slate-50 p-3 border border-slate-200">
-                <div className="text-xs text-slate-500">Current Status</div>
-                <div className="mt-1">
-                  <StatusBadge status={selectedMember.status} />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="edit-phone" className="block text-xs font-medium text-[#172B3A] mb-1">
+                      Phone
+                    </label>
+                    <input
+                      id="edit-phone"
+                      type="tel"
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="edit-email" className="block text-xs font-medium text-[#172B3A] mb-1">
+                      Email
+                    </label>
+                    <input
+                      id="edit-email"
+                      type="email"
+                      value={editEmail}
+                      onChange={(e) => setEditEmail(e.target.value)}
+                      className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="min-h-11 rounded-lg bg-[#1769AA] px-4 py-2 text-sm font-semibold text-white"
+                >
+                  {savingEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </form>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div className="rounded-lg bg-[#F7F9FC] p-3 border border-slate-200">
+                  <div className="text-xs text-[#667085]">Assigned Location</div>
+                  <div className="mt-1 font-medium text-[#172B3A]">
+                    {selectedMember.lga.name} &rsaquo; {selectedMember.ward.name}
+                  </div>
+                  <div className="text-xs font-code text-[#667085]">
+                    {selectedMember.polling_unit.display_label}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-[#F7F9FC] p-3 border border-slate-200">
+                  <div className="text-xs text-[#667085]">Contact</div>
+                  <div className="mt-1 text-[#172B3A]">{selectedMember.phone ?? 'No phone'}</div>
+                  <div className="text-xs text-[#667085]">{selectedMember.email ?? 'No email'}</div>
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-50 p-3 border border-slate-200">
-                <div className="text-xs text-slate-500">Assigned Polling Unit</div>
-                <div className="mt-1 font-code text-xs font-semibold">
-                  {selectedMember.polling_unit.display_label}
-                </div>
-              </div>
-            </div>
+            )}
 
             <div>
-              <h3 className="text-sm font-bold text-slate-900 mb-2">
-                Immutable Membership Status History (FR-11)
-              </h3>
+              <h3 className="text-sm font-semibold text-[#172B3A] mb-2">Membership History</h3>
               <div className="space-y-2">
                 {memberHistory.map((h, i) => (
                   <div
                     key={i}
-                    className="rounded-lg border border-slate-200 p-3 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
+                    className="rounded-lg border border-slate-200 px-3 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
                   >
                     <div>
-                      <span className="font-semibold text-slate-900">
-                        {h.from_status ?? 'initial'} &rarr; {h.to_status}
+                      <span className="font-medium text-[#172B3A]">
+                        {h.from_status ? `${h.from_status} → ${h.to_status}` : h.to_status}
                       </span>
-                      {h.reason && <span className="text-slate-600"> — {h.reason}</span>}
+                      {h.reason && <span className="text-[#667085]"> — {h.reason}</span>}
                     </div>
-                    <div className="text-slate-500">
-                      {h.actor_name} &bull; {new Date(h.created_at).toLocaleString('en-NG')}
+                    <div className="text-[#667085]">
+                      {h.actor_name} &bull; {new Date(h.created_at).toLocaleDateString()}
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalSheet>
     </div>
   );
 };

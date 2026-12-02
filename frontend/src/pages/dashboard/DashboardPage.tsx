@@ -6,228 +6,332 @@ import {
   ClipboardCheck,
   CreditCard,
   ArrowRight,
-  Building2,
-  AlertCircle,
+  CalendarDays,
+  Plus,
 } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
 import type { DashboardSummary } from '../../types/domain';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { SummaryCard } from '../../components/ui/SummaryCard';
+import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
+import { ToastBanner } from '../../components/ui/ToastBanner';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { useAuthStore } from '../../store/authStore';
+
+interface RecentActivity {
+  id: number;
+  title: string;
+  activity_date: string;
+  unit_label: string;
+  aggregate_attendance: number | null;
+}
 
 export const DashboardPage: React.FC = () => {
+  const { user, hasPermission } = useAuthStore();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [activities, setActivities] = useState<RecentActivity[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiClient
-      .get<{ data: DashboardSummary }>('/dashboard/summary')
-      .then((res) => setSummary(res.data.data))
+    Promise.all([
+      apiClient.get<{ data: DashboardSummary }>('/dashboard/summary'),
+      hasPermission('activities.view')
+        ? apiClient.get<{ data: RecentActivity[] }>('/activities').catch(() => ({ data: { data: [] } }))
+        : Promise.resolve({ data: { data: [] } }),
+    ])
+      .then(([dashRes, actRes]) => {
+        setSummary(dashRes.data.data);
+        setActivities(actRes.data.data.slice(0, 5));
+      })
       .catch((err) => setError(extractApiError(err)))
       .finally(() => setLoading(false));
-  }, []);
+  }, [hasPermission]);
 
   if (loading) {
     return (
-      <div className="py-12 text-center text-sm font-medium text-slate-600">
-        Loading scoped administrative summary...
+      <div className="space-y-6">
+        <PageHeader title="Dashboard" subtitle="Loading your assigned area summary..." />
+        <LoadingSkeleton rows={4} />
       </div>
     );
   }
 
   if (error || !summary) {
     return (
-      <div className="rounded-xl bg-red-50 p-4 text-sm text-red-800 border border-red-200 flex items-center gap-2">
-        <AlertCircle className="h-5 w-5 text-red-600 shrink-0" />
-        <span>{error ?? 'Unable to load dashboard summary.'}</span>
+      <div className="space-y-4">
+        <PageHeader title="Dashboard" />
+        <ToastBanner type="error" message={error ?? 'Unable to load dashboard data.'} />
       </div>
     );
   }
 
-  const slotFillPct =
-    summary.committee_capacity.total_configured_slots > 0
-      ? Math.round(
-          (summary.committee_capacity.filled_active_slots /
-            summary.committee_capacity.total_configured_slots) *
-            100
-        )
-      : 0;
+  const awaitingApprovalCount =
+    summary.queues.pending_member_reviews +
+    summary.queues.pending_duplicate_cases +
+    summary.queues.pending_appointments;
+
+  const totalMembersInScope = Object.values(summary.members_by_status).reduce(
+    (sum, n) => sum + n,
+    0
+  );
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Administrative Overview</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Active Data Scope:{' '}
-            <span className="font-semibold text-[#0f4c81]">{summary.scope_label}</span>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to="/members?register=1"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#d95d00] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#b84a00]"
-          >
-            + Register Member
-          </Link>
-          <Link
-            to="/reviews"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0f4c81] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#092c4c]"
-          >
-            Review Queues ({summary.queues.pending_member_reviews + summary.queues.pending_duplicate_cases})
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title={`Welcome, ${user?.name?.split(' ')[0] ?? 'Coordinator'}`}
+        subtitle={`Assigned Area: ${summary.scope_label}`}
+        actions={
+          <>
+            {hasPermission('members.create') && (
+              <Link
+                to="/members?register=1"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#1769AA] px-4 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
+              >
+                <Plus className="h-4 w-4" />
+                Register Member
+              </Link>
+            )}
+            {hasPermission('reviews.view') && (
+              <Link
+                to="/reviews"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-[#172B3A] hover:bg-slate-50"
+              >
+                Review Queue ({awaitingApprovalCount})
+              </Link>
+            )}
+          </>
+        }
+      />
 
-      {/* Primary KPI Grid — Explicitly distinguishing Unique Members from Position Capacity (SRS §2 & FR-05) */}
+      {/* 4 Core Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl bg-white p-5 shadow-xs border border-slate-200 border-l-4 border-l-[#157347]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Unique Active Members
-            </span>
-            <Users className="h-5 w-5 text-[#157347]" />
+        <SummaryCard
+          label="Active Members"
+          value={summary.unique_active_members.toLocaleString()}
+          helper={
+            totalMembersInScope === 0
+              ? 'No members registered yet'
+              : `${totalMembersInScope.toLocaleString()} total records`
+          }
+          icon={Users}
+          accent="green"
+        />
+        <SummaryCard
+          label="Committee Positions"
+          value={`${summary.committee_capacity.filled_active_slots.toLocaleString()} / ${summary.committee_capacity.total_configured_slots.toLocaleString()}`}
+          helper={`${summary.committee_capacity.vacant_slots.toLocaleString()} vacant positions`}
+          icon={Network}
+          accent="blue"
+        />
+        <SummaryCard
+          label="Awaiting Approval"
+          value={awaitingApprovalCount.toLocaleString()}
+          helper={`${summary.queues.pending_member_reviews} applications, ${summary.queues.pending_appointments} appointments`}
+          icon={ClipboardCheck}
+          accent="orange"
+        />
+        <SummaryCard
+          label="Active ID Cards"
+          value={(summary.cards_by_status.active ?? 0).toLocaleString()}
+          helper="Verified membership cards"
+          icon={CreditCard}
+          accent="blue"
+        />
+      </div>
+
+      {/* Empty State CTA when no members exist yet */}
+      {totalMembersInScope === 0 && (
+        <EmptyState
+          icon={Users}
+          title="No members registered yet"
+          description="Register your first member in this assigned area to begin membership approvals, committee appointments, and ID card issuance."
+          action={
+            hasPermission('members.create') ? (
+              <Link
+                to="/members?register=1"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#1769AA] px-4 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
+              >
+                <Plus className="h-4 w-4" />
+                Register Member
+              </Link>
+            ) : undefined
+          }
+        />
+      )}
+
+      {/* LGA Overview + Pending & Recent Activities */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* LGA Overview (2 cols on desktop) */}
+        <div className="lg:col-span-2 rounded-xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+            <h2 className="text-base font-semibold text-[#172B3A]">LGA Overview</h2>
+            <Link
+              to="/locations"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#1769AA] hover:underline"
+            >
+              View Locations <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-slate-900 font-code">
-            {summary.unique_active_members.toLocaleString()}
-          </div>
-          <p className="mt-1 text-xs text-slate-600">
-            Distinct verified people (not position slots)
-          </p>
+
+          {summary.lga_breakdown.length === 0 ? (
+            <div className="p-6 text-sm text-[#667085]">No LGA summary available for your role.</div>
+          ) : (
+            <>
+              {/* Mobile cards (< 640px) */}
+              <div className="sm:hidden divide-y divide-slate-200">
+                {summary.lga_breakdown.map((row) => (
+                  <div key={row.lga_code} className="p-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-sm text-[#172B3A]">{row.lga_name}</span>
+                      <span className="text-xs font-code text-[#667085]">{row.lga_code}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-xs">
+                      <div>
+                        <div className="text-[#667085]">Wards / PUs</div>
+                        <div className="font-medium font-code text-[#172B3A]">
+                          {row.ward_count} / {row.pu_count}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[#667085]">Active</div>
+                        <div className="font-semibold font-code text-[#23965B]">
+                          {row.active_members.toLocaleString()}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[#667085]">Positions</div>
+                        <div className="font-medium font-code text-[#172B3A]">
+                          {row.filled_slots}/{row.total_slots.toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop / Tablet table (>= 640px) */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="min-w-full divide-y divide-slate-200 text-sm">
+                  <thead className="bg-[#F7F9FC] text-left text-xs font-medium text-[#667085]">
+                    <tr>
+                      <th className="px-5 py-3">LGA</th>
+                      <th className="px-4 py-3">Wards</th>
+                      <th className="px-4 py-3">Polling Units</th>
+                      <th className="px-4 py-3">Active Members</th>
+                      <th className="px-5 py-3">Positions Filled</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {summary.lga_breakdown.map((row) => (
+                      <tr key={row.lga_code} className="hover:bg-slate-50/80">
+                        <td className="px-5 py-3.5 font-medium text-[#172B3A]">
+                          {row.lga_name}
+                        </td>
+                        <td className="px-4 py-3.5 font-code text-[#667085]">{row.ward_count}</td>
+                        <td className="px-4 py-3.5 font-code text-[#667085]">{row.pu_count}</td>
+                        <td className="px-4 py-3.5 font-code font-semibold text-[#23965B]">
+                          {row.active_members.toLocaleString()}
+                        </td>
+                        <td className="px-5 py-3.5 font-code text-[#172B3A]">
+                          {row.filled_slots.toLocaleString()} / {row.total_slots.toLocaleString()}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
 
-        <div className="rounded-xl bg-white p-5 shadow-xs border border-slate-200 border-l-4 border-l-[#0f4c81]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Committee Positions
-            </span>
-            <Network className="h-5 w-5 text-[#0f4c81]" />
+        {/* Pending Actions & Recent Activities */}
+        <div className="space-y-6">
+          <div className="rounded-xl bg-white border border-slate-200 shadow-2xs p-5 space-y-3">
+            <h2 className="text-base font-semibold text-[#172B3A]">Pending Actions</h2>
+            <div className="space-y-2 text-sm">
+              <Link
+                to="/reviews"
+                className="flex items-center justify-between rounded-lg bg-[#F7F9FC] px-3.5 py-2.5 hover:bg-slate-100"
+              >
+                <span className="text-[#172B3A]">Applications awaiting review</span>
+                <span className="font-code font-semibold text-[#D97719]">
+                  {summary.queues.pending_member_reviews}
+                </span>
+              </Link>
+              <Link
+                to="/reviews"
+                className="flex items-center justify-between rounded-lg bg-[#F7F9FC] px-3.5 py-2.5 hover:bg-slate-100"
+              >
+                <span className="text-[#172B3A]">Possible duplicate checks</span>
+                <span className="font-code font-semibold text-[#D97719]">
+                  {summary.queues.pending_duplicate_cases}
+                </span>
+              </Link>
+              <Link
+                to="/committees"
+                className="flex items-center justify-between rounded-lg bg-[#F7F9FC] px-3.5 py-2.5 hover:bg-slate-100"
+              >
+                <span className="text-[#172B3A]">Pending appointments</span>
+                <span className="font-code font-semibold text-[#1769AA]">
+                  {summary.queues.pending_appointments}
+                </span>
+              </Link>
+            </div>
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-slate-900 font-code">
-            {summary.committee_capacity.filled_active_slots.toLocaleString()}{' '}
-            <span className="text-base font-semibold text-slate-500">
-              / {summary.committee_capacity.total_configured_slots.toLocaleString()}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-slate-600">
-            {slotFillPct}% filled ({summary.committee_capacity.ward_slots_per_unit}-slot Ward config)
-          </p>
-        </div>
 
-        <div className="rounded-xl bg-white p-5 shadow-xs border border-slate-200 border-l-4 border-l-[#d95d00]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Pending Human Reviews
-            </span>
-            <ClipboardCheck className="h-5 w-5 text-[#d95d00]" />
+          <div className="rounded-xl bg-white border border-slate-200 shadow-2xs p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-[#172B3A]">Recent Activities</h2>
+              <Link
+                to="/operations"
+                className="text-xs font-medium text-[#1769AA] hover:underline"
+              >
+                All
+              </Link>
+            </div>
+            {activities.length === 0 ? (
+              <p className="text-xs text-[#667085] py-2">No coordination activities recorded yet.</p>
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {activities.map((act) => (
+                  <li key={act.id} className="py-2.5 flex items-start gap-2.5">
+                    <CalendarDays className="h-4 w-4 text-[#1769AA] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-[#172B3A] truncate">{act.title}</div>
+                      <div className="text-[11px] text-[#667085]">
+                        {act.activity_date} &bull; {act.unit_label}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-slate-900 font-code">
-            {(
-              summary.queues.pending_member_reviews +
-              summary.queues.pending_duplicate_cases +
-              summary.queues.pending_appointments
-            ).toLocaleString()}
-          </div>
-          <p className="mt-1 text-xs text-slate-600">
-            {summary.queues.pending_member_reviews} reg • {summary.queues.pending_duplicate_cases}{' '}
-            duplicate • {summary.queues.pending_appointments} appt
-          </p>
-        </div>
-
-        <div className="rounded-xl bg-white p-5 shadow-xs border border-slate-200 border-l-4 border-l-sky-600">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Active CR80 ID Cards
-            </span>
-            <CreditCard className="h-5 w-5 text-sky-600" />
-          </div>
-          <div className="mt-2 text-3xl font-extrabold text-slate-900 font-code">
-            {(summary.cards_by_status.active ?? 0).toLocaleString()}
-          </div>
-          <p className="mt-1 text-xs text-slate-600">
-            {(summary.cards_by_status.revoked ?? 0) + (summary.cards_by_status.replaced ?? 0)}{' '}
-            revoked/replaced in history
-          </p>
         </div>
       </div>
 
-      {/* LGA Breakdown Table / Cards */}
-      <div className="rounded-xl bg-white p-5 shadow-xs border border-slate-200">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-[#0f4c81]" />
-            <h2 className="text-base font-bold text-slate-900">
-              Scoped Local Government Breakdown
-            </h2>
-          </div>
-          <Link
-            to="/committees"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f4c81] hover:underline"
-          >
-            Manage Structure <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-bold uppercase text-slate-600">
-              <tr>
-                <th className="px-3 py-3">LGA</th>
-                <th className="px-3 py-3">Wards</th>
-                <th className="px-3 py-3">Polling Units (Verified / Total)</th>
-                <th className="px-3 py-3">Active Members</th>
-                <th className="px-3 py-3">Position Capacity</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {summary.lga_breakdown.map((row) => (
-                <tr key={row.lga_code} className="hover:bg-slate-50">
-                  <td className="px-3 py-3 font-semibold text-slate-900">
-                    <span className="font-code text-xs text-slate-500 mr-1.5">{row.lga_code}</span>
-                    {row.lga_name}
-                  </td>
-                  <td className="px-3 py-3 font-code">{row.ward_count}</td>
-                  <td className="px-3 py-3 font-code">
-                    {row.verified_pu_count} / {row.pu_count}
-                    {row.verified_pu_count < row.pu_count && (
-                      <span className="ml-2 text-xs text-amber-800 font-sans">
-                        ({row.pu_count - row.verified_pu_count} pending OD-07)
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-3 py-3 font-code font-semibold text-[#157347]">
-                    {row.active_members.toLocaleString()}
-                  </td>
-                  <td className="px-3 py-3 font-code">
-                    {row.filled_slots.toLocaleString()} / {row.total_slots.toLocaleString()}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Membership Status Breakdown */}
-      <div className="rounded-xl bg-white p-5 shadow-xs border border-slate-200">
-        <h2 className="text-base font-bold text-slate-900 mb-3">
-          Scoped Membership Lifecycle Counts
-        </h2>
+      {/* Membership Summary */}
+      <div className="rounded-xl bg-white border border-slate-200 shadow-2xs p-5">
+        <h2 className="text-base font-semibold text-[#172B3A] mb-3">Membership Summary</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
           {[
-            'draft',
-            'submitted',
-            'needs_correction',
-            'active',
-            'suspended',
-            'expired',
-            'withdrawn_archived',
-            'rejected',
-          ].map((st) => (
-            <div key={st} className="rounded-lg bg-slate-50 p-3 border border-slate-200">
-              <div className="text-[11px] font-semibold uppercase text-slate-600 truncate">
-                {st.replace(/_/g, ' ')}
-              </div>
-              <div className="mt-1 text-xl font-extrabold font-code text-slate-900">
-                {(summary.members_by_status[st] ?? 0).toLocaleString()}
+            { key: 'draft', label: 'Draft' },
+            { key: 'submitted', label: 'Submitted' },
+            { key: 'needs_correction', label: 'Correction' },
+            { key: 'active', label: 'Active' },
+            { key: 'suspended', label: 'Suspended' },
+            { key: 'expired', label: 'Expired' },
+            { key: 'withdrawn_archived', label: 'Archived' },
+            { key: 'rejected', label: 'Rejected' },
+          ].map((item) => (
+            <div
+              key={item.key}
+              className="rounded-lg bg-[#F7F9FC] p-3 border border-slate-200/80"
+            >
+              <div className="text-xs text-[#667085] truncate">{item.label}</div>
+              <div className="mt-1 text-lg font-semibold font-code text-[#172B3A]">
+                {(summary.members_by_status[item.key] ?? 0).toLocaleString()}
               </div>
             </div>
           ))}

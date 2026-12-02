@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     // Public rate-limited authentication & minimal QR verification endpoints (SRS §9, §13)
-    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-    Route::post('/auth/mfa/verify', [AuthController::class, 'verifyMfa'])->middleware('throttle:10,1');
-    Route::get('/verify/{token}', [CardAndVerificationController::class, 'verifyPublic'])->middleware('throttle:30,1');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('/auth/mfa/verify', [AuthController::class, 'verifyMfa'])->middleware('throttle:login');
+    Route::get('/verify/{token}', [CardAndVerificationController::class, 'verifyPublic'])->middleware('throttle:verify');
 
     // All protected endpoints enforce server-side Sanctum auth + deny-by-default ScopeGuard (FR-01)
     Route::middleware('auth:sanctum')->group(function () {

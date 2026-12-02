@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { MapPin, AlertTriangle } from 'lucide-react';
+import { MapPin, Search, AlertTriangle } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
+import { ToastBanner } from '../../components/ui/ToastBanner';
 import type { LocationUnit } from '../../types/domain';
 
 export const LocationsMasterPage: React.FC = () => {
@@ -10,6 +13,8 @@ export const LocationsMasterPage: React.FC = () => {
   const [wards, setWards] = useState<LocationUnit[]>([]);
   const [selectedWard, setSelectedWard] = useState<number | ''>('');
   const [pus, setPus] = useState<LocationUnit[]>([]);
+  const [puSearch, setPuSearch] = useState('');
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -19,7 +24,8 @@ export const LocationsMasterPage: React.FC = () => {
         setLgas(res.data.data);
         if (res.data.data[0]) setSelectedLga(res.data.data[0].id);
       })
-      .catch((err) => setError(extractApiError(err)));
+      .catch((err) => setError(extractApiError(err)))
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -45,40 +51,38 @@ export const LocationsMasterPage: React.FC = () => {
       .catch((err) => setError(extractApiError(err)));
   }, [selectedWard]);
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Authoritative Location Master Hierarchy
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Jigawa State (17) &rarr; Dutse (17-06, 267 PUs) &amp; Kiyawa (17-19, 188 PUs) across 22
-          Wards (FR-10, FR-20, OD-07).
-        </p>
-      </div>
+  const filteredPus = pus.filter((pu) => {
+    const q = puSearch.trim().toLowerCase();
+    if (!q) return true;
+    return pu.name.toLowerCase().includes(q) || pu.code.toLowerCase().includes(q);
+  });
 
-      {error && (
-        <div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800 border border-red-200">
-          {error}
+  const pendingCount = pus.filter((p) => p.verification_status !== 'verified').length;
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Locations"
+        subtitle="Jigawa State hierarchy across Local Government Areas, Wards, and Polling Units."
+      />
+
+      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
+
+      {pendingCount > 0 && (
+        <div className="rounded-xl bg-[#FFF4E8] px-4 py-3 text-xs text-[#B45309] border border-[#F28C28]/40 flex items-start gap-2.5">
+          <AlertTriangle className="h-4 w-4 text-[#F28C28] shrink-0 mt-0.5" />
+          <span>
+            {pendingCount} polling unit(s) in this ward are pending official name confirmation and
+            are temporarily locked from new registrations.
+          </span>
         </div>
       )}
 
-      <div className="rounded-xl bg-amber-50 p-4 text-xs text-amber-950 border border-amber-300 flex items-start gap-2.5">
-        <AlertTriangle className="h-5 w-5 text-amber-700 shrink-0" />
+      {/* Filter Controls */}
+      <div className="rounded-xl bg-white p-4 border border-slate-200 shadow-2xs grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <span className="font-bold">Master Data Provenance Audit (OD-07):</span> All 455 polling
-          units from the supplied Jigawa directories are versioned with SHA-256 provenance. The 3
-          unlisted Duru Ward units (<span className="font-code">17-06-04-020</span> to{' '}
-          <span className="font-code">022</span>) are quarantined as{' '}
-          <span className="font-semibold">Unverified (OD-07)</span> until official INEC names are
-          confirmed.
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-xl bg-white p-4 border border-slate-200">
-          <label htmlFor="master-lga" className="block text-xs font-bold text-slate-700 mb-1">
-            Select Local Government Area
+          <label htmlFor="master-lga" className="block text-xs font-medium text-[#667085] mb-1">
+            Local Government Area
           </label>
           <select
             id="master-lga"
@@ -88,15 +92,15 @@ export const LocationsMasterPage: React.FC = () => {
           >
             {lgas.map((l) => (
               <option key={l.id} value={l.id}>
-                {l.code} — {l.name}
+                {l.name} ({l.code})
               </option>
             ))}
           </select>
         </div>
 
-        <div className="rounded-xl bg-white p-4 border border-slate-200">
-          <label htmlFor="master-ward" className="block text-xs font-bold text-slate-700 mb-1">
-            Select Ward ({wards.length} Wards)
+        <div>
+          <label htmlFor="master-ward" className="block text-xs font-medium text-[#667085] mb-1">
+            Ward ({wards.length})
           </label>
           <select
             id="master-ward"
@@ -106,44 +110,78 @@ export const LocationsMasterPage: React.FC = () => {
           >
             {wards.map((w) => (
               <option key={w.id} value={w.id}>
-                {w.code} — {w.name}
+                {w.name} ({w.code})
               </option>
             ))}
           </select>
         </div>
+
+        <div>
+          <label htmlFor="pu-search" className="block text-xs font-medium text-[#667085] mb-1">
+            Search Polling Units
+          </label>
+          <div className="relative">
+            <Search className="h-4 w-4 text-[#667085] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              id="pu-search"
+              type="text"
+              value={puSearch}
+              onChange={(e) => setPuSearch(e.target.value)}
+              placeholder="Name or code..."
+              className="min-h-11 w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm"
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="rounded-2xl bg-white p-5 shadow-xs border border-slate-200">
-        <div className="flex items-center gap-2 mb-3">
-          <MapPin className="h-5 w-5 text-[#0f4c81]" />
-          <h2 className="text-base font-bold text-slate-900">
-            Polling Units in Selected Ward ({pus.length})
-          </h2>
-        </div>
+      {/* Polling Units List */}
+      {loading ? (
+        <LoadingSkeleton rows={4} />
+      ) : (
+        <div className="rounded-xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-slate-200 flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-[#1769AA]" />
+            <h2 className="text-sm font-semibold text-[#172B3A]">
+              Polling Units ({filteredPus.length})
+            </h2>
+          </div>
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-bold uppercase text-slate-600">
-              <tr>
-                <th className="px-3 py-2.5">INEC PU Code</th>
-                <th className="px-3 py-2.5">Official Polling Unit Name</th>
-                <th className="px-3 py-2.5">Verification Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {pus.map((pu) => (
-                <tr key={pu.id} className="hover:bg-slate-50">
-                  <td className="px-3 py-2.5 font-code font-bold text-[#0f4c81]">{pu.code}</td>
-                  <td className="px-3 py-2.5 font-medium text-slate-900">{pu.name}</td>
-                  <td className="px-3 py-2.5">
-                    <StatusBadge status={pu.verification_status} />
-                  </td>
+          <div className="divide-y divide-slate-200 sm:hidden">
+            {filteredPus.map((pu) => (
+              <div key={pu.id} className="p-4 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-[#172B3A] truncate">{pu.name}</div>
+                  <div className="text-xs font-code text-[#1769AA]">{pu.code}</div>
+                </div>
+                <StatusBadge status={pu.verification_status} />
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <thead className="bg-[#F7F9FC] text-left text-xs font-medium text-[#667085]">
+                <tr>
+                  <th className="px-5 py-3">Polling Unit Code</th>
+                  <th className="px-4 py-3">Polling Unit Name</th>
+                  <th className="px-5 py-3">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {filteredPus.map((pu) => (
+                  <tr key={pu.id} className="hover:bg-slate-50/80">
+                    <td className="px-5 py-3 font-code font-medium text-[#1769AA]">{pu.code}</td>
+                    <td className="px-4 py-3 text-[#172B3A]">{pu.name}</td>
+                    <td className="px-5 py-3">
+                      <StatusBadge status={pu.verification_status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

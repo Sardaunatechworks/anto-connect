@@ -10,6 +10,7 @@ interface Props {
   onChange: (selection: { lgaId: number | ''; wardId: number | ''; puId: number | '' }) => void;
   requirePu?: boolean;
   blockPlaceholders?: boolean;
+  required?: boolean;
 }
 
 export const LocationCascadeSelect: React.FC<Props> = ({
@@ -19,6 +20,7 @@ export const LocationCascadeSelect: React.FC<Props> = ({
   onChange,
   requirePu = true,
   blockPlaceholders = true,
+  required = true,
 }) => {
   const [lgas, setLgas] = useState<LocationUnit[]>([]);
   const [wards, setWards] = useState<LocationUnit[]>([]);
@@ -30,7 +32,7 @@ export const LocationCascadeSelect: React.FC<Props> = ({
       .then((res) => {
         const items = res.data.data;
         setLgas(items);
-        if (items.length === 1 && !lgaId) {
+        if (items.length === 1 && !lgaId && required) {
           onChange({ lgaId: items[0].id, wardId: '', puId: '' });
         }
       })
@@ -50,7 +52,7 @@ export const LocationCascadeSelect: React.FC<Props> = ({
       .then((res) => {
         const items = res.data.data;
         setWards(items);
-        if (items.length === 1 && !wardId) {
+        if (items.length === 1 && !wardId && required) {
           onChange({ lgaId, wardId: items[0].id, puId: '' });
         }
       })
@@ -69,20 +71,27 @@ export const LocationCascadeSelect: React.FC<Props> = ({
       .then((res) => {
         const items = res.data.data;
         setPus(items);
-        if (items.length === 1 && !puId && items[0].verification_status === 'verified') {
+        if (
+          items.length === 1 &&
+          !puId &&
+          required &&
+          items[0].verification_status === 'verified'
+        ) {
           onChange({ lgaId, wardId, puId: items[0].id });
         }
       })
       .catch(() => setPus([]));
   }, [wardId]);
 
-  const hasPlaceholderWarning = pus.some((p) => p.verification_status === 'unverified_placeholder');
+  const hasPlaceholderWarning = pus.some(
+    (p) => p.verification_status === 'unverified_placeholder'
+  );
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div>
-        <label htmlFor="loc-lga" className="block text-sm font-semibold text-slate-800 mb-1">
-          Local Government Area <span className="text-red-700">*</span>
+        <label htmlFor="loc-lga" className="block text-sm font-medium text-[#172B3A] mb-1">
+          LGA {required && <span className="text-[#C62828]">*</span>}
         </label>
         <select
           id="loc-lga"
@@ -94,21 +103,21 @@ export const LocationCascadeSelect: React.FC<Props> = ({
               puId: '',
             })
           }
-          required
-          className="min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs"
+          required={required}
+          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#172B3A]"
         >
-          <option value="">Select LGA (Jigawa State)...</option>
+          <option value="">{required ? 'Select LGA...' : 'All LGAs'}</option>
           {lgas.map((l) => (
             <option key={l.id} value={l.id}>
-              {l.code} — {l.name}
+              {l.name} ({l.code})
             </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label htmlFor="loc-ward" className="block text-sm font-semibold text-slate-800 mb-1">
-          Registration Area / Ward <span className="text-red-700">*</span>
+        <label htmlFor="loc-ward" className="block text-sm font-medium text-[#172B3A] mb-1">
+          Ward {required && <span className="text-[#C62828]">*</span>}
         </label>
         <select
           id="loc-ward"
@@ -121,13 +130,13 @@ export const LocationCascadeSelect: React.FC<Props> = ({
               puId: '',
             })
           }
-          required
-          className="min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs disabled:bg-slate-100"
+          required={required}
+          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#172B3A] disabled:bg-slate-100 disabled:text-[#667085]"
         >
-          <option value="">Select Ward...</option>
+          <option value="">{required ? 'Select Ward...' : 'All Wards'}</option>
           {wards.map((w) => (
             <option key={w.id} value={w.id}>
-              {w.code} — {w.name}
+              {w.name} ({w.code})
             </option>
           ))}
         </select>
@@ -135,8 +144,8 @@ export const LocationCascadeSelect: React.FC<Props> = ({
 
       {requirePu && (
         <div>
-          <label htmlFor="loc-pu" className="block text-sm font-semibold text-slate-800 mb-1">
-            Polling Unit (Code — Name) <span className="text-red-700">*</span>
+          <label htmlFor="loc-pu" className="block text-sm font-medium text-[#172B3A] mb-1">
+            Polling Unit {required && <span className="text-[#C62828]">*</span>}
           </label>
           <select
             id="loc-pu"
@@ -149,10 +158,10 @@ export const LocationCascadeSelect: React.FC<Props> = ({
                 puId: e.target.value ? Number(e.target.value) : '',
               })
             }
-            required={requirePu}
-            className="min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs disabled:bg-slate-100"
+            required={required && requirePu}
+            className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#172B3A] disabled:bg-slate-100 disabled:text-[#667085]"
           >
-            <option value="">Select Polling Unit...</option>
+            <option value="">{required ? 'Select Polling Unit...' : 'All Polling Units'}</option>
             {pus.map((p) => {
               const disabled =
                 blockPlaceholders && p.verification_status === 'unverified_placeholder';
@@ -160,19 +169,16 @@ export const LocationCascadeSelect: React.FC<Props> = ({
                 <option key={p.id} value={p.id} disabled={disabled}>
                   {p.display_label}
                   {p.verification_status === 'unverified_placeholder'
-                    ? ' [Locked: Pending OD-07 INEC Verification]'
+                    ? ' (Pending Verification)'
                     : ''}
                 </option>
               );
             })}
           </select>
           {hasPlaceholderWarning && blockPlaceholders && (
-            <p className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-800">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
-              <span>
-                Unlisted source units (OD-07) are locked from live member assignment until sponsor
-                master confirmation.
-              </span>
+            <p className="mt-1.5 flex items-start gap-1.5 text-xs text-[#B45309]">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F28C28] mt-0.5" />
+              <span>Units pending verification cannot accept new registrations yet.</span>
             </p>
           )}
         </div>

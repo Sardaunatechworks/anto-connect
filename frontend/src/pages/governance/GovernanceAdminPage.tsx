@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldAlert, FileSearch, Settings, UserCheck } from 'lucide-react';
+import { History, UserCheck, ShieldCheck } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
+import { ToastBanner } from '../../components/ui/ToastBanner';
+import { useAuthStore } from '../../store/authStore';
 
 interface AuditRow {
   id: number;
@@ -25,12 +30,51 @@ interface PrivacyRow {
   created_at: string;
 }
 
+const ACTION_LABELS: Record<string, string> = {
+  'auth.login_succeeded': 'User signed in',
+  'auth.login_failed': 'Failed sign-in attempt',
+  'auth.logout': 'User signed out',
+  'auth.mfa_challenged': 'Verification code requested',
+  'auth.mfa_verified': 'Verification code confirmed',
+  'auth.locked_out': 'Account temporarily locked',
+  'authz.denied': 'Unauthorized action blocked',
+  'authz.scope_violation': 'Out-of-area access blocked',
+  'member.registered': 'Member registered',
+  'member.submitted_with_duplicate_signal': 'Member submitted for duplicate check',
+  'member.review_approved': 'Member approved',
+  'member.review_returned_for_correction': 'Member returned for correction',
+  'member.review_rejected': 'Member rejected',
+  'member.status_changed': 'Membership status updated',
+  'review.self_approval_blocked': 'Self-approval attempt blocked',
+  'appointment.proposed': 'Appointment submitted',
+  'appointment.active': 'Appointment approved',
+  'appointment.rejected': 'Appointment rejected',
+  'appointment.self_approval_blocked': 'Approval attempt blocked',
+  'card.issued': 'ID card generated',
+  'card.reissued': 'ID card reissued',
+  'card.revoked': 'ID card revoked',
+  'card.pdf_downloaded': 'ID card PDF downloaded',
+  'card.bulk_issue_executed': 'Multiple ID cards generated',
+  'export.members_csv': 'Member roster exported',
+  'activity.recorded': 'Meeting or activity recorded',
+  'role.granted': 'User role assigned',
+  'role.self_elevation_blocked': 'Self-role elevation blocked',
+  'security.break_glass_activated': 'Emergency access activated',
+  'privacy.request_logged': 'Privacy request logged',
+  'settings.ward_slots_updated': 'Committee slot settings updated',
+};
+
+function formatEventDescription(action: string): string {
+  return ACTION_LABELS[action] ?? action.replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export const GovernanceAdminPage: React.FC = () => {
-  const [tab, setTab] = useState<'audit' | 'privacy' | 'settings'>('audit');
+  const { user, hasPermission } = useAuthStore();
+  const [tab, setTab] = useState<'history' | 'privacy' | 'roles'>('history');
   const [auditEvents, setAuditEvents] = useState<AuditRow[]>([]);
   const [privacyRequests, setPrivacyRequests] = useState<PrivacyRow[]>([]);
-  const [settings, setSettings] = useState<Record<string, unknown>>({});
-  const [wardSlots, setWardSlots] = useState<number>(5);
+  const [showTechnicalDetails, setShowTechnicalDetails] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [privMemberId, setPrivMemberId] = useState('');
   const [privType, setPrivType] = useState('locate');
@@ -38,26 +82,28 @@ export const GovernanceAdminPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const loadGovernance = async () => {
+  const loadData = async () => {
+    setLoading(true);
     try {
-      const [aRes, pRes, sRes] = await Promise.all([
-        apiClient.get<{ data: AuditRow[] }>('/governance/audit-events'),
-        apiClient.get<{ data: PrivacyRow[] }>('/governance/privacy-requests'),
-        apiClient.get<{ data: Record<string, unknown> }>('/governance/settings'),
+      const [aRes, pRes] = await Promise.all([
+        hasPermission('governance.audit')
+          ? apiClient.get<{ data: AuditRow[] }>('/governance/audit-events')
+          : Promise.resolve({ data: { data: [] } }),
+        hasPermission('governance.privacy_requests')
+          ? apiClient.get<{ data: PrivacyRow[] }>('/governance/privacy-requests')
+          : Promise.resolve({ data: { data: [] } }),
       ]);
       setAuditEvents(aRes.data.data);
       setPrivacyRequests(pRes.data.data);
-      setSettings(sRes.data.data);
-      if (typeof sRes.data.data.ward_committee_slots === 'number') {
-        setWardSlots(sRes.data.data.ward_committee_slots);
-      }
     } catch (err) {
       setError(extractApiError(err));
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadGovernance();
+    loadData();
   }, []);
 
   const handleCreatePrivacyRequest = async (e: React.FormEvent) => {
@@ -72,242 +118,248 @@ export const GovernanceAdminPage: React.FC = () => {
       });
       setPrivMemberId('');
       setPrivReason('');
-      setMessage('NDPA Data-Subject Privacy Request logged and queued for resolution (FR-22).');
-      await loadGovernance();
-    } catch (err) {
-      setError(extractApiError(err));
-    }
-  };
-
-  const handleUpdateWardSlots = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setMessage(null);
-    try {
-      await apiClient.post('/governance/settings', {
-        ward_committee_slots: wardSlots,
-      });
-      setMessage(
-        `OD-01 Ward Committee Slot Configuration updated to ${wardSlots} positions (${
-          wardSlots === 5 ? '6,943' : '6,965'
-        } total AGCN capacity).`
-      );
-      await loadGovernance();
+      setMessage('Privacy request recorded.');
+      await loadData();
     } catch (err) {
       setError(extractApiError(err));
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Governance, Tamper-Evident Audit &amp; NDPA Privacy Center
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Append-only hash-chained security events (FR-19), data-subject rights handling (FR-22),
-          and sponsor decision configuration (FR-21, OD-01..OD-08).
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Administration"
+        subtitle="Review activity history, manage privacy requests, and inspect assigned roles."
+      />
 
-      {error && (
-        <div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800 border border-red-200">
-          {error}
-        </div>
-      )}
+      {error && <ToastBanner type="error" message={error} onDismiss={() => setError(null)} />}
       {message && (
-        <div role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 border border-emerald-200">
-          {message}
-        </div>
+        <ToastBanner type="success" message={message} onDismiss={() => setMessage(null)} />
       )}
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      {/* Section Tabs */}
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => setTab('audit')}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold ${
-            tab === 'audit' ? 'bg-[#0f4c81] text-white' : 'bg-white text-slate-700 border border-slate-300'
+          onClick={() => setTab('history')}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium border ${
+            tab === 'history'
+              ? 'bg-[#FFF4E8] border-[#F28C28] text-[#172B3A] font-semibold'
+              : 'bg-white border-slate-200 text-[#667085] hover:bg-slate-50'
           }`}
         >
-          <FileSearch className="h-4 w-4" />
-          Append-Only Audit Ledger ({auditEvents.length})
+          <History className="h-4 w-4" />
+          Activity History
         </button>
         <button
           type="button"
           onClick={() => setTab('privacy')}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold ${
-            tab === 'privacy' ? 'bg-[#0f4c81] text-white' : 'bg-white text-slate-700 border border-slate-300'
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium border ${
+            tab === 'privacy'
+              ? 'bg-[#FFF4E8] border-[#F28C28] text-[#172B3A] font-semibold'
+              : 'bg-white border-slate-200 text-[#667085] hover:bg-slate-50'
           }`}
         >
           <UserCheck className="h-4 w-4" />
-          NDPA Privacy Requests ({privacyRequests.length})
+          Privacy Requests
         </button>
         <button
           type="button"
-          onClick={() => setTab('settings')}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold ${
-            tab === 'settings' ? 'bg-[#0f4c81] text-white' : 'bg-white text-slate-700 border border-slate-300'
+          onClick={() => setTab('roles')}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium border ${
+            tab === 'roles'
+              ? 'bg-[#FFF4E8] border-[#F28C28] text-[#172B3A] font-semibold'
+              : 'bg-white border-slate-200 text-[#667085] hover:bg-slate-50'
           }`}
         >
-          <Settings className="h-4 w-4" />
-          Sponsor Decision Settings (OD-01..OD-08)
+          <ShieldCheck className="h-4 w-4" />
+          Roles &amp; Permissions
         </button>
       </div>
 
-      {tab === 'audit' && (
-        <div className="rounded-2xl bg-white p-5 shadow-xs border border-slate-200 overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-slate-50 text-left font-bold uppercase text-slate-600">
-              <tr>
-                <th className="px-3 py-2.5">Time (UTC)</th>
-                <th className="px-3 py-2.5">Actor</th>
-                <th className="px-3 py-2.5">Action / Entity</th>
-                <th className="px-3 py-2.5">Reason / Outcome</th>
-                <th className="px-3 py-2.5">Chain Hash</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {auditEvents.map((ev) => (
-                <tr key={ev.id} className="hover:bg-slate-50">
-                  <td className="px-3 py-2.5 font-code text-slate-600">
-                    {new Date(ev.created_at).toISOString().replace('T', ' ').slice(0, 19)}
-                  </td>
-                  <td className="px-3 py-2.5 font-semibold text-slate-900">{ev.actor_name}</td>
-                  <td className="px-3 py-2.5">
-                    <span className="font-bold text-[#0f4c81]">{ev.action}</span>{' '}
-                    <span className="text-slate-500">
-                      ({ev.entity_type} {ev.entity_id ?? ''})
-                    </span>
-                  </td>
-                  <td className="px-3 py-2.5 text-slate-700">
-                    {ev.outcome}
-                    {ev.reason ? ` — ${ev.reason}` : ''}
-                  </td>
-                  <td className="px-3 py-2.5 font-code text-[11px] text-slate-500">
-                    {ev.event_hash.slice(0, 14)}&hellip;
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {loading ? (
+        <LoadingSkeleton rows={4} />
+      ) : (
+        <>
+          {tab === 'history' && (
+            <div className="rounded-xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-[#172B3A]">
+                  Recent Activity History ({auditEvents.length})
+                </h2>
+                <label className="inline-flex items-center gap-2 text-xs text-[#667085] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showTechnicalDetails}
+                    onChange={(e) => setShowTechnicalDetails(e.target.checked)}
+                    className="rounded border-slate-300"
+                  />
+                  Show technical event codes
+                </label>
+              </div>
 
-      {tab === 'privacy' && (
-        <div className="space-y-4">
-          <form
-            onSubmit={handleCreatePrivacyRequest}
-            className="rounded-2xl bg-white p-5 shadow-xs border border-slate-200 space-y-3"
-          >
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5 text-[#d95d00]" />
-              Log NDPA Data-Subject Rights Request (FR-22)
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input
-                type="text"
-                required
-                aria-label="Member ID"
-                value={privMemberId}
-                onChange={(e) => setPrivMemberId(e.target.value)}
-                placeholder="Public Member ID (e.g. AGCN-...)"
-                className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-code"
-              />
-              <select
-                aria-label="Privacy request type"
-                value={privType}
-                onChange={(e) => setPrivType(e.target.value)}
-                className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-              >
-                <option value="locate">Locate Record</option>
-                <option value="correct">Rectify / Correct Data</option>
-                <option value="export">Subject Access Export</option>
-                <option value="restrict">Restrict Processing</option>
-                <option value="erase">Erase Personal Data</option>
-              </select>
-              <input
-                type="text"
-                required
-                aria-label="Request details"
-                value={privReason}
-                onChange={(e) => setPrivReason(e.target.value)}
-                placeholder="Verified requester & reference details..."
-                className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-[#157347] px-4 py-2 text-xs font-bold text-white"
-            >
-              Record Privacy Request
-            </button>
-          </form>
-
-          <div className="rounded-2xl bg-white p-5 shadow-xs border border-slate-200 space-y-2">
-            {privacyRequests.length === 0 ? (
-              <p className="text-sm text-slate-600">No privacy requests logged.</p>
-            ) : (
-              privacyRequests.map((pr) => (
-                <div
-                  key={pr.id}
-                  className="flex items-center justify-between border-b border-slate-100 py-2 text-xs"
-                >
-                  <div>
-                    <span className="font-code font-bold text-[#0f4c81]">
-                      {pr.public_member_id}
-                    </span>{' '}
-                    &bull; <span className="uppercase font-semibold">{pr.request_type}</span> —{' '}
-                    {pr.reason}
-                  </div>
-                  <StatusBadge status={pr.status} />
+              {auditEvents.length === 0 ? (
+                <div className="p-6">
+                  <EmptyState
+                    icon={History}
+                    title="No activity history available"
+                    description="Authorized system events will appear here as administrators perform actions."
+                  />
                 </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
+              ) : (
+                <>
+                  {/* Mobile View */}
+                  <div className="sm:hidden divide-y divide-slate-200">
+                    {auditEvents.map((ev) => (
+                      <div key={ev.id} className="p-4 space-y-1">
+                        <div className="font-medium text-sm text-[#172B3A]">
+                          {formatEventDescription(ev.action)}
+                        </div>
+                        <div className="text-xs text-[#667085]">
+                          {ev.actor_name} &bull; {new Date(ev.created_at).toLocaleString()}
+                        </div>
+                        {ev.reason && <div className="text-xs text-[#667085]">{ev.reason}</div>}
+                      </div>
+                    ))}
+                  </div>
 
-      {tab === 'settings' && (
-        <form
-          onSubmit={handleUpdateWardSlots}
-          className="rounded-2xl bg-white p-5 shadow-xs border border-slate-200 space-y-4"
-        >
-          <h2 className="text-base font-bold text-slate-900">
-            Data-Driven Sponsor Governance Configuration
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div>
-              <label htmlFor="od01-select" className="block font-bold text-slate-700 mb-1">
-                OD-01: Ward Committee Positions per Ward
-              </label>
-              <select
-                id="od01-select"
-                value={wardSlots}
-                onChange={(e) => setWardSlots(Number(e.target.value))}
-                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
-              >
-                <option value={5}>5 Positions Baseline (Total AGCN Slots = 6,943)</option>
-                <option value={6}>6 Positions Alternative (Total AGCN Slots = 6,965)</option>
-              </select>
+                  {/* Desktop Table */}
+                  <div className="hidden sm:block overflow-x-auto">
+                    <table className="min-w-full divide-y divide-slate-200 text-sm">
+                      <thead className="bg-[#F7F9FC] text-left text-xs font-medium text-[#667085]">
+                        <tr>
+                          <th className="px-5 py-3">Date &amp; Time</th>
+                          <th className="px-4 py-3">User</th>
+                          <th className="px-4 py-3">Activity</th>
+                          <th className="px-4 py-3">Details</th>
+                          {showTechnicalDetails && <th className="px-5 py-3">Event Code</th>}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {auditEvents.map((ev) => (
+                          <tr key={ev.id} className="hover:bg-slate-50/80">
+                            <td className="px-5 py-3 text-xs text-[#667085] whitespace-nowrap">
+                              {new Date(ev.created_at).toLocaleString()}
+                            </td>
+                            <td className="px-4 py-3 text-xs font-medium text-[#172B3A]">
+                              {ev.actor_name}
+                            </td>
+                            <td className="px-4 py-3 text-xs font-semibold text-[#1769AA]">
+                              {formatEventDescription(ev.action)}
+                            </td>
+                            <td className="px-4 py-3 text-xs text-[#667085]">
+                              {ev.reason ?? ev.outcome}
+                            </td>
+                            {showTechnicalDetails && (
+                              <td className="px-5 py-3 font-code text-[11px] text-[#667085]">
+                                {ev.action}
+                              </td>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
             </div>
-            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200 text-xs space-y-1">
-              <div className="font-bold text-slate-900">OD-03 NIN Gate Status</div>
-              <div className="text-slate-600">
-                Current value:{' '}
-                <span className="font-code font-bold">
-                  {String(settings.nin_collection_enabled ?? false)}
-                </span>{' '}
-                (Hard-locked off until DPIA legal sign-off).
+          )}
+
+          {tab === 'privacy' && (
+            <div className="space-y-4">
+              <form
+                onSubmit={handleCreatePrivacyRequest}
+                className="rounded-xl bg-white p-5 border border-slate-200 shadow-2xs space-y-3"
+              >
+                <h2 className="text-sm font-semibold text-[#172B3A]">Log a Privacy Request</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    type="text"
+                    required
+                    aria-label="Member ID"
+                    value={privMemberId}
+                    onChange={(e) => setPrivMemberId(e.target.value)}
+                    placeholder="Member ID (e.g. AGCN-...)"
+                    className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-code"
+                  />
+                  <select
+                    aria-label="Request type"
+                    value={privType}
+                    onChange={(e) => setPrivType(e.target.value)}
+                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="locate">Locate Member Record</option>
+                    <option value="correct">Update Information</option>
+                    <option value="export">Export Member Data</option>
+                    <option value="restrict">Restrict Processing</option>
+                    <option value="erase">Remove Member Data</option>
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    aria-label="Request notes"
+                    value={privReason}
+                    onChange={(e) => setPrivReason(e.target.value)}
+                    placeholder="Request details..."
+                    className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="min-h-11 rounded-lg bg-[#1769AA] px-5 py-2 text-sm font-semibold text-white hover:bg-[#12548A]"
+                >
+                  Submit Request
+                </button>
+              </form>
+
+              <div className="rounded-xl bg-white p-5 border border-slate-200 shadow-2xs">
+                {privacyRequests.length === 0 ? (
+                  <p className="text-sm text-[#667085]">No privacy requests logged.</p>
+                ) : (
+                  <div className="divide-y divide-slate-100">
+                    {privacyRequests.map((pr) => (
+                      <div
+                        key={pr.id}
+                        className="py-3 flex items-center justify-between gap-2 text-sm"
+                      >
+                        <div>
+                          <span className="font-code font-medium text-[#1769AA]">
+                            {pr.public_member_id}
+                          </span>{' '}
+                          &bull; <span className="capitalize">{pr.request_type}</span> —{' '}
+                          <span className="text-[#667085]">{pr.reason}</span>
+                        </div>
+                        <StatusBadge status={pr.status} />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
-          </div>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-[#d95d00] px-5 py-2 text-xs font-bold text-white"
-          >
-            Save Sponsor Configuration &amp; Recompute Slots
-          </button>
-        </form>
+          )}
+
+          {tab === 'roles' && (
+            <div className="rounded-xl bg-white p-5 border border-slate-200 shadow-2xs space-y-4">
+              <h2 className="text-sm font-semibold text-[#172B3A]">Your Assigned Roles &amp; Areas</h2>
+              <div className="divide-y divide-slate-100">
+                {user?.grants?.map((g) => (
+                  <div key={g.id} className="py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div>
+                      <div className="font-semibold text-[#172B3A]">{g.role_name}</div>
+                      <div className="text-xs text-[#667085]">
+                        Assigned Area:{' '}
+                        {g.scope_unit_name
+                          ? `${g.scope_unit_name} (${g.scope_unit_code})`
+                          : 'All AGCN Areas'}
+                      </div>
+                    </div>
+                    <StatusBadge status="active" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
