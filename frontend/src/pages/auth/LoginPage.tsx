@@ -41,10 +41,12 @@ export const LoginPage: React.FC = () => {
     <div className="min-h-screen bg-slate-100 flex flex-col justify-center px-4 py-8 sm:px-6">
       <div className="mx-auto w-full max-w-md">
         <div className="rounded-2xl bg-white p-6 sm:p-8 shadow-md border border-slate-200 border-t-4 border-t-[#0f4c81]">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0f4c81] font-extrabold text-white ring-2 ring-[#157347]">
-              AC
-            </div>
+          <div className="flex items-center gap-3.5">
+            <img
+              src="/assets/anto-logo.jpg"
+              alt="ANTO Grassroots Coordination Network Logo"
+              className="h-14 w-14 shrink-0 rounded-full bg-white object-contain p-0.5 ring-2 ring-[#157347] shadow-xs"
+            />
             <div>
               <h1 className="text-xl font-bold text-slate-900">ANTO Connect</h1>
               <p className="text-xs font-medium text-slate-600">

@@ -154,6 +154,11 @@ final class CardService
         $svgQr = $writer->writeString($verifyUrl);
         $qrDataUri = 'data:image/svg+xml;base64,' . base64_encode($svgQr);
 
+        $logoPath = resource_path('brand/anto-logo.jpg');
+        $logoHtml = file_exists($logoPath)
+            ? '<img src="data:image/jpeg;base64,' . base64_encode((string) file_get_contents($logoPath)) . '" style="width:24pt;height:24pt;border-radius:12pt;background:#ffffff;padding:1pt;vertical-align:middle;margin-right:6pt;" alt="ANTO Logo" />'
+            : '';
+
         $member = $card->member;
         $attribution = e((string) config('agcn.card_attribution', 'Powered by Coding Technology of Coding Group PLC'));
         $fullName = e($member->full_name);
@@ -197,8 +202,15 @@ final class CardService
 <body>
   <div class="page page-break">
     <div class="header">
-      <div class="header-title">APC &bull; ANTO Grassroots Coordination Network</div>
-      <div class="header-sub">Official Membership Identity Card &mdash; Jigawa State</div>
+      <table width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td width="28" valign="middle">{$logoHtml}</td>
+          <td valign="middle">
+            <div class="header-title">APC &bull; ANTO Grassroots Coordination Network</div>
+            <div class="header-sub">Official Membership Identity Card &mdash; Jigawa State</div>
+          </td>
+        </tr>
+      </table>
     </div>
     <div class="front-body">
       <div class="photo-box">APPROVED PHOTO</div>

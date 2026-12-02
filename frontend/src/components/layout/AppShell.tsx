@@ -81,9 +81,11 @@ export const AppShell: React.FC = () => {
       {/* Mobile Top Header (360px optimized) */}
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-[#092c4c] px-4 py-3 text-white shadow-sm">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#157347] font-bold text-white ring-2 ring-[#ea6a0a]">
-            AC
-          </div>
+          <img
+            src="/assets/anto-logo.jpg"
+            alt="ANTO Grassroots Network Logo"
+            className="h-9 w-9 shrink-0 rounded-full bg-white object-contain p-0.5 ring-2 ring-[#ea6a0a]"
+          />
           <div className="truncate">
             <div className="text-sm font-bold leading-tight truncate">ANTO Connect</div>
             <div className="text-[11px] text-sky-200 truncate">
@@ -111,13 +113,15 @@ export const AppShell: React.FC = () => {
         <div className="flex flex-col h-full justify-between overflow-y-auto">
           <div>
             {/* Brand Header on Desktop */}
-            <div className="hidden lg:flex items-center gap-3 px-5 py-5 border-b border-white/10">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#157347] font-extrabold text-white ring-2 ring-[#ea6a0a]">
-                AC
-              </div>
+            <div className="hidden lg:flex items-center gap-3 px-5 py-4 border-b border-white/10">
+              <img
+                src="/assets/anto-logo.jpg"
+                alt="ANTO Grassroots Network Logo"
+                className="h-11 w-11 shrink-0 rounded-full bg-white object-contain p-0.5 ring-2 ring-[#ea6a0a]"
+              />
               <div>
                 <h1 className="text-base font-bold tracking-tight text-white">ANTO Connect</h1>
-                <p className="text-xs text-sky-200">AGCN Membership & Admin</p>
+                <p className="text-xs text-sky-200">AGCN Membership &amp; Admin</p>
               </div>
             </div>
 

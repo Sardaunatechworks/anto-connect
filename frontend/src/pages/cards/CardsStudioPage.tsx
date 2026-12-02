@@ -226,20 +226,19 @@ export const CardsStudioPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* FRONT OF CARD */}
             <div className="mx-auto w-full max-w-[420px] aspect-[85.6/53.98] rounded-xl bg-white text-slate-900 shadow-lg overflow-hidden flex flex-col justify-between border-2 border-sky-300">
-              <div className="bg-gradient-to-r from-[#092c4c] via-[#0f4c81] to-[#157347] px-3.5 py-2 text-white flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="h-7 w-7 rounded bg-white/15 border border-white/40 flex items-center justify-center text-[9px] font-bold">
-                    APC
-                  </div>
+              <div className="bg-gradient-to-r from-[#092c4c] via-[#0f4c81] to-[#157347] px-3 py-2 text-white flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src="/assets/anto-logo.jpg"
+                    alt="ANTO Grassroots Network Logo"
+                    className="h-9 w-9 shrink-0 rounded-full bg-white object-contain p-0.5 ring-1 ring-white/80"
+                  />
                   <div>
                     <div className="text-[11px] font-extrabold leading-tight tracking-wide uppercase">
                       ANTO Grassroots Coordination Network
                     </div>
                     <div className="text-[9px] text-sky-100">Official Membership Identity Card</div>
                   </div>
-                </div>
-                <div className="h-7 w-7 rounded bg-[#d95d00] border border-white/40 flex items-center justify-center text-[9px] font-bold">
-                  ANTO
                 </div>
               </div>
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ShieldCheck, ShieldX, Search, QrCode } from 'lucide-react';
+import { ShieldCheck, ShieldX, Search } from 'lucide-react';
 import { apiClient, extractApiError } from '../../lib/api';
 
 interface VerifyResult {
@@ -53,10 +53,12 @@ export const PublicVerifyPage: React.FC = () => {
     <div className="min-h-screen bg-slate-100 flex flex-col justify-center px-4 py-8">
       <div className="mx-auto w-full max-w-lg">
         <div className="rounded-2xl bg-white p-6 sm:p-8 shadow-md border border-slate-200 border-t-4 border-t-[#157347]">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0f4c81] text-white">
-              <QrCode className="h-6 w-6" />
-            </div>
+          <div className="flex items-center gap-3.5">
+            <img
+              src="/assets/anto-logo.jpg"
+              alt="ANTO Grassroots Network Logo"
+              className="h-12 w-12 shrink-0 rounded-full bg-white object-contain p-0.5 ring-2 ring-[#157347]"
+            />
             <div>
               <h1 className="text-lg font-bold text-slate-900">
                 AGCN Official Card Verification
