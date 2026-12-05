@@ -280,7 +280,7 @@ class AgcnMasterSeeder extends Seeder
     private function seedDefaultSettingsAndTemplates(): void
     {
         SystemSetting::setValue('ward_committee_slots', (int) config('agcn.ward_committee_slots', 5), null, 'SRS OD-01 baseline');
-        SystemSetting::setValue('nin_collection_enabled', false, null, 'SRS OD-03 disabled pending DPIA');
+        SystemSetting::setValue('nin_collection_enabled', (bool) config('agcn.nin_collection_enabled', true), null, 'SRS OD-03 configurable gate');
         SystemSetting::setValue('vin_mode', 'optional', null, 'SRS OD-02 optional pending confirmation');
         SystemSetting::setValue('dob_mode', 'optional', null, 'SRS §6 encrypted optional');
         SystemSetting::setValue('address_mode', 'optional', null, 'SRS §6 locality optional');

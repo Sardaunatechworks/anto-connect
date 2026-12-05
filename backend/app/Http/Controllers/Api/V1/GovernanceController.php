@@ -23,7 +23,7 @@ class GovernanceController extends Controller
     {
         return response()->json([
             'data' => [
-                'nin_enabled' => (bool) SystemSetting::getValue('nin_collection_enabled', false),
+                'nin_enabled' => (bool) SystemSetting::getValue('nin_collection_enabled', config('agcn.nin_collection_enabled', true)),
                 'vin_mode' => (string) SystemSetting::getValue('vin_mode', 'optional'),
                 'dob_mode' => (string) SystemSetting::getValue('dob_mode', 'optional'),
                 'address_mode' => (string) SystemSetting::getValue('address_mode', 'optional'),
@@ -234,7 +234,7 @@ class GovernanceController extends Controller
         return response()->json([
             'data' => [
                 'ward_committee_slots' => (int) SystemSetting::getValue('ward_committee_slots', 5),
-                'nin_collection_enabled' => (bool) SystemSetting::getValue('nin_collection_enabled', false),
+                'nin_collection_enabled' => (bool) SystemSetting::getValue('nin_collection_enabled', config('agcn.nin_collection_enabled', true)),
                 'vin_mode' => (string) SystemSetting::getValue('vin_mode', 'optional'),
             ],
         ]);
@@ -248,10 +248,14 @@ class GovernanceController extends Controller
 
         $data = $request->validate([
             'ward_committee_slots' => ['required', 'integer', 'in:5,6'],
+            'nin_collection_enabled' => ['sometimes', 'boolean'],
         ]);
 
         $slots = (int) $data['ward_committee_slots'];
         SystemSetting::setValue('ward_committee_slots', $slots, $user->id, 'OD-01 sponsor configuration update');
+        if (array_key_exists('nin_collection_enabled', $data)) {
+            SystemSetting::setValue('nin_collection_enabled', (bool) $data['nin_collection_enabled'], $user->id, 'OD-03 NIN collection toggle');
+        }
         $summary = CommitteeSlotService::syncCatalogueAndSlots($slots);
 
         AuditService::record(

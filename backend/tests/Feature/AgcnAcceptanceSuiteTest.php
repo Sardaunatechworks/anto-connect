@@ -154,15 +154,28 @@ class AgcnAcceptanceSuiteTest extends TestCase
 
         Sanctum::actingAs($registrar);
 
-        // NIN must be rejected while OD-03 gate is disabled
+        // When NIN collection is enabled, NIN is accepted, encrypted, and never leaked in API response
+        $ninRes = $this->postJson('/api/v1/members', [
+            'lga_id' => $pu->lga_id,
+            'ward_id' => $pu->ward_id,
+            'pu_id' => $pu->id,
+            'full_name' => 'NIN Enabled Test',
+            'nin' => '12345678901',
+            'privacy_notice_accepted' => true,
+        ])->assertCreated();
+        $this->assertArrayNotHasKey('nin', $ninRes->json('data'));
+
+        // When NIN collection is toggled off in SystemSetting, NIN is rejected
+        \App\Models\SystemSetting::setValue('nin_collection_enabled', false, null, 'Test disable');
         $this->postJson('/api/v1/members', [
             'lga_id' => $pu->lga_id,
             'ward_id' => $pu->ward_id,
             'pu_id' => $pu->id,
             'full_name' => 'NIN Blocked Test',
-            'nin' => '12345678901',
+            'nin' => '12345678902',
             'privacy_notice_accepted' => true,
         ])->assertStatus(422);
+        \App\Models\SystemSetting::setValue('nin_collection_enabled', true, null, 'Test restore');
 
         // First registration with VIN
         $this->postJson('/api/v1/members', [
@@ -184,7 +197,7 @@ class AgcnAcceptanceSuiteTest extends TestCase
             'privacy_notice_accepted' => true,
         ])->assertCreated()->assertJsonPath('duplicate_flagged', true);
 
-        $this->assertSame(2, Member::query()->count());
+        $this->assertSame(3, Member::query()->count());
         $this->assertSame('submitted', $dupRes->json('data.status'));
 
         // Authorized LGA Coordinator sees masked identifier in restricted duplicate review queue

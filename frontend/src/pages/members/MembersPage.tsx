@@ -57,6 +57,7 @@ export const MembersPage: React.FC = () => {
   const [regConfig, setRegConfig] = useState<RegistrationConfig | null>(null);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [fullName, setFullName] = useState('');
+  const [nin, setNin] = useState('');
   const [dob, setDob] = useState('');
   const [partyMembershipId, setPartyMembershipId] = useState('');
   const [phone, setPhone] = useState('');
@@ -164,6 +165,7 @@ export const MembersPage: React.FC = () => {
 
   const resetForm = () => {
     setFullName('');
+    setNin('');
     setDob('');
     setPartyMembershipId('');
     setPhone('');
@@ -217,6 +219,7 @@ export const MembersPage: React.FC = () => {
         full_name: fullName.trim(),
         phone: phone.trim() || null,
         email: email.trim() || null,
+        nin: nin.trim() || null,
         vin: vin.trim() || null,
         dob: dob || null,
         address: address.trim() || null,
@@ -598,13 +601,35 @@ export const MembersPage: React.FC = () => {
                 />
               </div>
 
-              <div className="rounded-lg bg-[#F7F9FC] p-3 text-xs text-[#667085] border border-slate-200 flex items-center gap-2">
-                <Lock className="h-4 w-4 shrink-0 text-[#667085]" />
-                <span>
-                  National Identification Number (NIN) collection is currently disabled until
-                  privacy approval is completed.
-                </span>
-              </div>
+              {regConfig?.nin_enabled !== false ? (
+                <div>
+                  <label
+                    htmlFor="reg-nin"
+                    className="block text-sm font-medium text-[#172B3A] mb-1"
+                  >
+                    National Identification Number — NIN (Optional)
+                  </label>
+                  <input
+                    id="reg-nin"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={11}
+                    value={nin}
+                    onChange={(e) => setNin(e.target.value.replace(/\D/g, '').slice(0, 11))}
+                    placeholder="11-digit NIN (encrypted, never shown on ID card)"
+                    className="min-h-11 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-code"
+                  />
+                  <FormError message={regFieldErrors.nin} />
+                </div>
+              ) : (
+                <div className="rounded-lg bg-[#F7F9FC] p-3 text-xs text-[#667085] border border-slate-200 flex items-center gap-2">
+                  <Lock className="h-4 w-4 shrink-0 text-[#667085]" />
+                  <span>
+                    National Identification Number (NIN) collection is currently disabled in
+                    Settings.
+                  </span>
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button

@@ -44,6 +44,7 @@ export const SettingsPage: React.FC = () => {
     try {
       await apiClient.post('/governance/settings', {
         ward_committee_slots: wardSlots,
+        nin_collection_enabled: ninEnabled,
       });
       notify.success('Settings updated successfully.');
     } catch (err) {
@@ -93,6 +94,19 @@ export const SettingsPage: React.FC = () => {
               </select>
             </div>
 
+            <div className="flex items-center justify-between rounded-lg bg-[#F7F9FC] px-3.5 py-2.5 border border-slate-200/80 text-sm">
+              <label htmlFor="nin-toggle" className="text-[#172B3A] font-medium cursor-pointer">
+                Enable National ID (NIN) Collection
+              </label>
+              <input
+                id="nin-toggle"
+                type="checkbox"
+                checked={ninEnabled}
+                onChange={(e) => setNinEnabled(e.target.checked)}
+                className="h-5 w-5 rounded border-slate-300 text-[#1769AA]"
+              />
+            </div>
+
             <button
               type="submit"
               disabled={saving}
@@ -112,8 +126,8 @@ export const SettingsPage: React.FC = () => {
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between rounded-lg bg-[#F7F9FC] px-3.5 py-2.5 border border-slate-200/80">
                 <span className="text-[#172B3A]">National ID (NIN) Collection</span>
-                <span className="text-xs font-semibold text-[#667085]">
-                  {ninEnabled ? 'Enabled' : 'Disabled'}
+                <span className="text-xs font-semibold text-[#1769AA]">
+                  {ninEnabled ? 'Enabled (Encrypted)' : 'Disabled'}
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-lg bg-[#F7F9FC] px-3.5 py-2.5 border border-slate-200/80">
